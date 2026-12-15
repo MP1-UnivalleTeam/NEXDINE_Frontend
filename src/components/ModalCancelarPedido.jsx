@@ -105,7 +105,7 @@ function ModalCancelarPedido({
                 maxLength={MAX}
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
-                placeholder="Ej.: el cliente cambió de opinión"
+                placeholder="Ej.: ya no se necesita el pedido"
                 aria-describedby="motivo-contador"
                 style={{ ...input, height: 'auto', width: '100%', padding: '10px 12px' }}
               />

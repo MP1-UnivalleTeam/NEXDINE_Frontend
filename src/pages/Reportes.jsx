@@ -40,8 +40,9 @@ function GraficoVentas({ serie, periodo }) {
   const pasoEtiqueta = serie.length > 16 ? Math.ceil(serie.length / 10) : 1
   const alto = 220
 
-  if (serie.length === 0) {
-    return <div style={{ color: colores.textoSuave, fontSize: '13px', padding: '40px 0', textAlign: 'center' }}>Sin ventas en este periodo.</div>
+  // RF017: sin ventas se muestra el mensaje del caso de uso (la serie trae ceros por hora o día).
+  if (maximo === 0) {
+    return <div style={{ color: colores.textoSuave, fontSize: '13px', padding: '40px 0', textAlign: 'center' }}>No existen ventas registradas en este periodo.</div>
   }
 
   return (

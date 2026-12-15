@@ -41,8 +41,8 @@ function TarjetaPedido({
   const pagado = estaPagado(pedido.pagoEstado)
   const totalProductos = contarProductos(pedido)
   const estadoClave = normalizarEstado(pedido.estado)
-  // La factura se habilita cuando el pedido está listo (o ya entregado).
-  const puedeFacturar = (permitirFactura ?? permitirAcciones)
+  // RF030: la factura se habilita cuando el pedido está pagado y listo (o ya entregado).
+  const puedeFacturar = (permitirFactura ?? permitirAcciones) && pagado
     && (estadoClave === 'LISTO' || estadoClave === 'ENTREGADO')
   // RF009: solo se cancela antes de pasar a preparación.
   const cancelable = pedido.cancelable ?? (estadoClave === 'PENDIENTE' || estadoClave === 'CONFIRMADO')

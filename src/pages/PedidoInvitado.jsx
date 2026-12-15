@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiArrowLeft, FiUser, FiMapPin, FiPhone, FiCheckCircle, FiClipboard, FiCreditCard, FiDollarSign, FiRepeat, FiLock, FiTruck } from 'react-icons/fi'
-import { crearPedidoInvitado, agregarItemPedido, confirmarPedido } from '../services/pedidos.js'
+import { crearPedidoInvitado, agregarItemPedido, confirmarPedido, cancelarPedido } from '../services/pedidos.js'
 import { seleccionarMetodoPago } from '../services/pagos.js'
+import { obtenerPerfil } from '../services/perfil.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { metodosPagoParaServicio, etiquetaMetodoPago, esPagoEnLinea } from '../utils/pagos.js'
@@ -60,6 +61,20 @@ function PedidoInvitado() {
   const [pedidoConfirmado, setPedidoConfirmado] = useState(null)
   const [metodoPago, setMetodoPago] = useState('')
 
+  // Cliente con sesión: se prellenan sus datos de contacto (un invitado recibe 401 y sigue vacío).
+  useEffect(() => {
+    obtenerPerfil().then(perfil => {
+      if (perfil?.rol !== 'CLIENTE') return
+      setFormData(prev => ({
+        ...prev,
+        nombre: prev.nombre || perfil.nombre || '',
+        telefono: prev.telefono || perfil.celular || '',
+        correo: prev.correo || perfil.correo || '',
+        direccion: prev.direccion || perfil.direccion || ''
+      }))
+    }).catch(() => {})
+  }, [])
+
   const handleChange = (e) => {
     const { name, value } = e.target
     if (name === 'tipoServicio') {
@@ -114,8 +129,9 @@ function PedidoInvitado() {
     }
 
     setLoading(true)
+    let pedido = null
     try {
-      const pedido = await crearPedidoInvitado({
+      pedido = await crearPedidoInvitado({
         nombre: formData.nombre.trim(),
         telefono: formData.telefono.trim(),
         tipoServicio: formData.tipoServicio,
@@ -159,6 +175,10 @@ function PedidoInvitado() {
         ? err.message
         : obtenerMensajeError(err, 'No fue posible crear el pedido. Intente nuevamente.')
       setError(mensaje)
+      // Si el pedido quedó creado a medias, se anula para que no aparezca vacío en el historial.
+      if (pedido?.id) {
+        cancelarPedido(pedido.id, 'Pedido sin completar en el pago').catch(() => {})
+      }
     } finally {
       setLoading(false)
     }
@@ -296,9 +316,10 @@ function PedidoInvitado() {
 
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
-                  <label className="form-label small fw-semibold">Nombre completo *</label>
+                  <label className="form-label small fw-semibold" htmlFor="pedido-nombre">Nombre completo *</label>
                   <input
                     type="text"
+                    id="pedido-nombre"
                     name="nombre"
                     placeholder="Tu nombre"
                     value={formData.nombre}
@@ -309,9 +330,10 @@ function PedidoInvitado() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label small fw-semibold">Teléfono *</label>
+                  <label className="form-label small fw-semibold" htmlFor="pedido-telefono">Teléfono *</label>
                   <input
                     type="tel"
+                    id="pedido-telefono"
                     name="telefono"
                     placeholder="3001234567"
                     value={formData.telefono}
@@ -374,10 +396,11 @@ function PedidoInvitado() {
 
                 {formData.tipoServicio === 'DOMICILIO' && (
                   <div className="mb-3">
-                    <label className="form-label small fw-semibold">Dirección *</label>
+                    <label className="form-label small fw-semibold" htmlFor="pedido-direccion">Dirección *</label>
                     <input
                       type="text"
-                      name="direccion"
+                      id="pedido-direccion"
+                    name="direccion"
                       placeholder="Calle 123 #45-67"
                       value={formData.direccion}
                       onChange={handleChange}
@@ -445,9 +468,10 @@ function PedidoInvitado() {
                 </div>
 
                 <div className="mb-1">
-                  <label className="form-label small fw-semibold">Referencia (opcional)</label>
+                  <label className="form-label small fw-semibold" htmlFor="pedido-referencia">Referencia (opcional)</label>
                   <input
                     type="text"
+                    id="pedido-referencia"
                     name="referencia"
                     placeholder="Cerca de..."
                     value={formData.referencia}

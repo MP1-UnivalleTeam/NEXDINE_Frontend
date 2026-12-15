@@ -455,27 +455,27 @@ function Sucursales() {
                       </div>
                     )}
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Nombre</label>
+                      <label className="form-label small fw-semibold" htmlFor="sucursal-nombre">Nombre</label>
                       <input
-                        type="text" placeholder="Ej: Sucursal Norte" required
+                        id="sucursal-nombre" type="text" placeholder="Ej: Sucursal Norte" required
                         value={formData.nombre}
                         onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                         style={{ ...input, width: '100%' }}
                       />
                     </div>
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Dirección</label>
+                      <label className="form-label small fw-semibold" htmlFor="sucursal-direccion">Dirección</label>
                       <input
-                        type="text" placeholder="Calle 123 #45-67"
+                        id="sucursal-direccion" type="text" placeholder="Calle 123 #45-67"
                         value={formData.direccion}
                         onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
                         style={{ ...input, width: '100%' }}
                       />
                     </div>
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Teléfono</label>
+                      <label className="form-label small fw-semibold" htmlFor="sucursal-telefono">Teléfono</label>
                       <input
-                        type="text" placeholder="3001234567"
+                        id="sucursal-telefono" type="text" placeholder="3001234567"
                         value={formData.telefono}
                         onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
                         style={{ ...input, width: '100%' }}
