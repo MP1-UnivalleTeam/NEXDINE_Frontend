@@ -32,7 +32,7 @@ function Avatar({ usuario, tamano = 36 }) {
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#10B981',
-        color: '#11362E',
+        color: '#064E3B',
         fontWeight: 700,
         fontSize: Math.round(tamano * 0.38)
       }}

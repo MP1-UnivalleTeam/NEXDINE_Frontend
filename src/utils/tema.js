@@ -19,7 +19,7 @@ export const TEMAS = [
  * y el tono vivo para texto e íconos en oscuro (>= 4.5:1 sobre las tarjetas oscuras).
  */
 export const ACENTOS = [
-  { nombre: 'Bosque', claro: '#11362E', oscuro: '#047857', texto: '#34D399' },
+  { nombre: 'Bosque', claro: '#0B6E4F', oscuro: '#047857', texto: '#34D399' },
   { nombre: 'Azul', claro: '#1D4ED8', oscuro: '#2563EB', texto: '#60A5FA' },
   { nombre: 'Vino', claro: '#9F1239', oscuro: '#E11D48', texto: '#FB7185' },
   { nombre: 'Ámbar', claro: '#B45309', oscuro: '#B45309', texto: '#FBBF24' },

@@ -10,7 +10,7 @@
  */
 :root {
   color-scheme: light;
-  --nx-acento: #11362E;
+  --nx-acento: #0B6E4F;
   --nx-primario: var(--nx-acento);
   /* Verde de marca usado como texto o ícono sobre tarjetas y fondos. */
   --nx-primario-texto: var(--nx-primario);
