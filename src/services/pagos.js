@@ -5,9 +5,10 @@ export async function obtenerPago(pedidoId) {
   return response.data
 }
 
-export async function seleccionarMetodoPago(pedidoId, metodo) {
+export async function seleccionarMetodoPago(pedidoId, metodo, cuentaOrigen) {
+  // cuentaOrigen: celular Nequi del cliente en una transferencia web (destino del reembolso).
   const response = await api.put(`/api/pedidos/${pedidoId}/pago/metodo`, null, {
-    params: { metodo }
+    params: { metodo, ...(cuentaOrigen ? { cuentaOrigen } : {}) }
   })
   return response.data
 }
@@ -19,11 +20,8 @@ export async function registrarMontoEfectivo(pedidoId, montoRecibido) {
   return response.data
 }
 
-export async function confirmarPago(pedidoId, cuentaOrigen) {
-  // Transferencia: celular Nequi de origen, al que se devolvería un reembolso.
-  const response = await api.post(`/api/pedidos/${pedidoId}/pago/confirmar`, null, {
-    params: cuentaOrigen ? { cuentaOrigen } : undefined
-  })
+export async function confirmarPago(pedidoId) {
+  const response = await api.post(`/api/pedidos/${pedidoId}/pago/confirmar`)
   return response.data
 }
 

@@ -60,6 +60,7 @@ function PedidoInvitado() {
   const [error, setError] = useState('')
   const [pedidoConfirmado, setPedidoConfirmado] = useState(null)
   const [metodoPago, setMetodoPago] = useState('')
+  const [cuentaNequi, setCuentaNequi] = useState('')
 
   // Cliente con sesión: se prellenan sus datos de contacto (un invitado recibe 401 y sigue vacío).
   useEffect(() => {
@@ -121,6 +122,10 @@ function PedidoInvitado() {
       setError('Selecciona un método de pago para continuar.')
       return
     }
+    if (metodoPago === 'TRANSFERENCIA' && !/^3\d{9}$/.test(cuentaNequi.replace(/\s/g, ''))) {
+      setError('Indica el celular Nequi desde el que harás la transferencia (10 dígitos, empieza por 3).')
+      return
+    }
     if (pagoEnLineaSeleccionado && formData.tipoServicio === 'DOMICILIO') {
       setError(
         'El pago a domicilio en línea requiere pago anticipado. Continúa con el pedido y registra el pago en el resumen.'
@@ -142,7 +147,7 @@ function PedidoInvitado() {
       })
 
       try {
-        await seleccionarMetodoPago(pedido.id, metodoPago)
+        await seleccionarMetodoPago(pedido.id, metodoPago, metodoPago === 'TRANSFERENCIA' ? cuentaNequi.replace(/\s/g, '') : undefined)
       } catch (err) {
         throw new Error(obtenerMensajeError(err, 'No fue posible registrar el método de pago.'))
       }
@@ -436,7 +441,11 @@ function PedidoInvitado() {
                               name="metodoPago"
                               value={metodo.valor}
                               checked={activo}
-                              onChange={() => { setMetodoPago(metodo.valor); setError('') }}
+                              onChange={() => {
+                                setMetodoPago(metodo.valor)
+                                setError('')
+                                if (metodo.valor === 'TRANSFERENCIA' && !cuentaNequi) setCuentaNequi(formData.telefono)
+                              }}
                               style={{ accentColor: colores.primario }}
                             />
                             <span><Icono style={{ marginRight: '6px' }} /> {metodo.etiqueta}</span>
@@ -450,6 +459,25 @@ function PedidoInvitado() {
                     <small style={{ display: 'block', color: colores.textoSuave, marginTop: '7px' }}>
                       {metodosDisponibles.find(opcion => opcion.valor === metodoPago)?.descripcion}
                     </small>
+                  )}
+                  {metodoPago === 'TRANSFERENCIA' && (
+                    <div style={{ marginTop: '10px' }}>
+                      <label htmlFor="pedido-cuenta-nequi" className="form-label small fw-semibold">Celular Nequi desde el que transfieres *</label>
+                      <input
+                        id="pedido-cuenta-nequi"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={13}
+                        value={cuentaNequi}
+                        onChange={(e) => setCuentaNequi(e.target.value)}
+                        placeholder="3001234567"
+                        aria-describedby="pedido-cuenta-nequi-ayuda"
+                        style={{ ...input2, width: '100%' }}
+                      />
+                      <small id="pedido-cuenta-nequi-ayuda" style={{ color: colores.textoSuave }}>
+                        Si el pedido se cancela y hay reembolso, el dinero vuelve a esta cuenta.
+                      </small>
+                    </div>
                   )}
                   {pagoEnLineaSeleccionado && (
                     <div style={{
