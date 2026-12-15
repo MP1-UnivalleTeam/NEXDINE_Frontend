@@ -57,18 +57,18 @@ export const METODOS_PAGO = {
   TARJETA: {
     valor: 'TARJETA',
     etiqueta: 'Tarjeta',
-    descripcion: 'Pago con tarjeta débito o crédito.'
+    descripcion: 'Pagas ahora con tarjeta débito o crédito. Si hay reembolso, vuelve a esta misma tarjeta.'
   },
   TRANSFERENCIA: {
     valor: 'TRANSFERENCIA',
     etiqueta: 'Transferencia',
-    descripcion: 'Pagas ahora por transferencia y el pedido queda pagado.'
+    descripcion: 'Pagas ahora por PSE desde tu banco. Si hay reembolso, vuelve a la misma cuenta.'
   }
 }
 
 const METODOS_POR_SERVICIO = {
-  DOMICILIO: ['EFECTIVO', 'TRANSFERENCIA'],
-  PARA_LLEVAR: ['EFECTIVO', 'TRANSFERENCIA']
+  DOMICILIO: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'],
+  PARA_LLEVAR: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA']
 }
 
 export function normalizarEstadoPago(estado) {
@@ -94,6 +94,15 @@ export function infoEstadoPago(estado) {
     texto: colores.textoSuave
   }
 }
+
+/** Bancos y billeteras disponibles por PSE (transferencia desde la web). */
+export const BANCOS_PSE = [
+  'Bancolombia', 'Banco de Bogotá', 'Davivienda', 'BBVA Colombia', 'Banco de Occidente',
+  'Banco Popular', 'Banco AV Villas', 'Banco Caja Social', 'Scotiabank Colpatria',
+  'Banco Agrario', 'Banco Itaú', 'Banco Falabella', 'Banco Pichincha', 'Bancoomeva',
+  'Banco GNB Sudameris', 'Banco Finandina', 'Banco Serfinanza', 'Lulo Bank', 'Nu Colombia',
+  'Nequi', 'Daviplata'
+]
 
 export function metodosPagoParaServicio(tipoServicio) {
   const claves = METODOS_POR_SERVICIO[tipoServicio] || METODOS_POR_SERVICIO.PARA_LLEVAR
