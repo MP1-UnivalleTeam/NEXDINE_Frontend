@@ -458,7 +458,8 @@ function Mesas() {
         {enlacePublico && (
           <div style={{
             ...tarjeta,
-            background: `linear-gradient(135deg, ${colores.primario} 0%, ${colores.secundario} 100%)`,
+            // Se mezcla con mint (claro en tema claro, oscuro en oscuro) para que el texto blanco siempre se lea.
+            background: `linear-gradient(135deg, ${colores.primario} 0%, color-mix(in srgb, ${colores.primario} 78%, ${colores.mint}) 100%)`,
             color: 'white',
             padding: '24px',
             marginBottom: '24px',

@@ -39,10 +39,12 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --nx-acento-oscuro: #237A57;
+  --nx-acento-oscuro: #047857;
+  --nx-acento-texto: #34D399;
   --nx-primario: var(--nx-acento-oscuro);
-  /* En oscuro el acento como texto se aclara para pasar 4.5:1 (WCAG AA). */
-  --nx-primario-texto: color-mix(in srgb, var(--nx-primario) 55%, #ffffff);
+  /* Texto e íconos usan un tono vivo propio: mezclar con blanco lo dejaba grisáceo. */
+  --nx-primario-texto: var(--nx-acento-texto);
+  --nx-secundario: var(--nx-acento-texto);
   --nx-mint: #15352B;
   --nx-fondo: #0B1220;
   --nx-superficie: #111A2A;
