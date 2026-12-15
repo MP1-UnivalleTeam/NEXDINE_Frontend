@@ -155,8 +155,6 @@ function MisPedidos() {
         <ModalCancelarPedido
           pedido={cancelando}
           motivosRapidos={['Me equivoqué en el pedido', 'Ya no lo necesito', 'Tarda demasiado']}
-          pagado={['PAGADO', 'PARCIAL'].includes(String(cancelando.pagoEstado).toUpperCase())}
-          avisoPago="Ya pagaste este pedido. El restaurante te contactará para devolverte el dinero a Nequi o a tu tarjeta."
           onCerrar={() => setCancelando(null)}
           onConfirmar={async (motivo) => {
             await cancelarPedido(cancelando.id, motivo)

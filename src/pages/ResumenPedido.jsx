@@ -6,6 +6,7 @@ import PagoPedido from '../components/PagoPedido.jsx'
 import EstadoPagoBadge from '../components/EstadoPagoBadge.jsx'
 import SeguimientoEstadoPedido from '../components/SeguimientoEstadoPedido.jsx'
 import ModalCancelarPedido from '../components/ModalCancelarPedido.jsx'
+import AvisoReembolso from '../components/AvisoReembolso.jsx'
 import { obtenerResumenPedido, cancelarPedido } from '../services/pedidos.js'
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { obtenerContextoMenu } from '../utils/contextoMenu.js'
@@ -279,6 +280,11 @@ function ResumenPedido() {
           Pedido cancelado. Motivo: {resumen.motivoCancelacion}
         </div>
       )}
+      {resumen.estado === 'CANCELADO' && (
+        <div style={{ marginTop: '12px' }}>
+          <AvisoReembolso pedidoId={resumen.id || pedidoId} modo="resumen" />
+        </div>
+      )}
 
       {/* Botón volver a editar */}
       <div className="mt-4 d-flex gap-2 flex-wrap">
@@ -293,20 +299,18 @@ function ResumenPedido() {
             <FiXCircle style={{ marginRight: '5px' }} /> Cancelar pedido
           </button>
         )}
-        <button
+        {resumen.estado !== 'CANCELADO' && <button
           className="btn flex-grow-1 flex-md-grow-0"
           style={{ ...btnPrimario, minHeight: '44px' }}
           onClick={() => navigate('/carrito')}
         >
           <FiArrowLeft style={{ marginRight: '5px' }} /> Volver a editar
-        </button>
+        </button>}
       </div>
       {cancelando && (
         <ModalCancelarPedido
           pedido={resumen}
           motivosRapidos={['Me equivoqué en el pedido', 'Ya no lo necesito', 'Tarda demasiado']}
-          pagado={['PAGADO', 'PARCIAL'].includes(String(resumen.pagoEstado).toUpperCase())}
-          avisoPago="Ya pagaste este pedido. El restaurante te contactará para devolverte el dinero a Nequi o a tu tarjeta."
           onCerrar={() => setCancelando(false)}
           onConfirmar={async (motivo) => {
             const actualizado = await cancelarPedido(resumen.id, motivo)

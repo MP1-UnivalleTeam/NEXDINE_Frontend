@@ -37,7 +37,7 @@ export const colores = {
   advertencia: '#F59E0B',
   advertenciaFondo: 'var(--nx-advertencia-fondo)', // #FEF3C7
   advertenciaTexto: 'var(--nx-advertencia-texto)', // #92400E
-  error: '#EF4444',
+  error: 'var(--nx-error)',               // #DC2626 claro, #F87171 oscuro: legible como texto o ícono
   errorFondo: 'var(--nx-error-fondo)',     // #FEE2E2
   errorTexto: 'var(--nx-error-texto)',     // #991B1B
   errorBorde: 'var(--nx-error-borde)',     // #FECACA

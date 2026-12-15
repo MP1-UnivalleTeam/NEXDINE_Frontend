@@ -54,7 +54,7 @@ function SelectorPropina() {
                 className="btn btn-sm w-100"
                 style={{
                   backgroundColor: propina.tipo === 'porcentaje' && propina.porcentaje === pct ? colores.primario : colores.tarjeta,
-                  color: propina.tipo === 'porcentaje' && propina.porcentaje === pct ? '#fff' : colores.primario,
+                  color: propina.tipo === 'porcentaje' && propina.porcentaje === pct ? '#fff' : colores.primarioTexto,
                   border: `1px solid ${colores.primario}`
                 }}
                 onClick={() => handlePorcentaje(pct)}

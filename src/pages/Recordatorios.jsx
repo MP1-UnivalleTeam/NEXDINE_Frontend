@@ -344,11 +344,11 @@ function Recordatorios() {
                   aria-controls="panel-recordatorios" onClick={() => setPestana(p.id)}
                   style={{
                     border: 'none', background: 'transparent', padding: '10px 14px', cursor: 'pointer', whiteSpace: 'nowrap',
-                    fontWeight: 600, fontSize: '14px', color: activa ? colores.primario : colores.textoSuave,
+                    fontWeight: 600, fontSize: '14px', color: activa ? colores.primarioTexto : colores.textoSuave,
                     borderBottom: `2px solid ${activa ? colores.primario : 'transparent'}`, marginBottom: '-1px'
                   }}>
                   {p.etiqueta}
-                  <span style={{ ...estiloBadge(activa ? colores.mint : colores.superficie, activa ? colores.primario : colores.textoSuave), marginLeft: '8px', height: '20px', textTransform: 'none' }}>
+                  <span style={{ ...estiloBadge(activa ? colores.mint : colores.superficie, activa ? colores.primarioTexto : colores.textoSuave), marginLeft: '8px', height: '20px', textTransform: 'none' }}>
                     {cantidad}
                   </span>
                 </button>
@@ -382,7 +382,7 @@ function Recordatorios() {
                     {r.mensaje && <small style={{ color: colores.textoSuave, display: 'block' }}>{r.mensaje}</small>}
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {(r.canales || []).includes('APP') && <span style={estiloBadge(colores.mint, colores.primario)}><FiMonitor size={12} /> App</span>}
+                    {(r.canales || []).includes('APP') && <span style={estiloBadge(colores.mint, colores.primarioTexto)}><FiMonitor size={12} /> App</span>}
                     {(r.canales || []).includes('CORREO') && <span style={estiloBadge(colores.superficie, colores.textoSuave)}><FiMail size={12} /> Correo</span>}
                   </div>
                   <small style={{ color: colores.textoSuave, minWidth: '150px' }}>

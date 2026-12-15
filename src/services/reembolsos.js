@@ -30,3 +30,9 @@ export async function enviarComprobanteReembolso(reembolsoId, correo, pdf, nombr
   const response = await api.post(`/api/reembolsos/${reembolsoId}/enviar`, datos)
   return response.data
 }
+
+/** Qué pasará (o pasó) con el dinero de un pedido; lo ve su dueño o el personal. */
+export async function obtenerEstadoReembolso(pedidoId) {
+  const response = await api.get(`/api/pedidos/${pedidoId}/reembolso`)
+  return response.data
+}

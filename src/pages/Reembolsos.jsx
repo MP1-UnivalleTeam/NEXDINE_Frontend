@@ -22,11 +22,13 @@ const ESTADOS = {
   RECHAZADO: { texto: 'Rechazado', fondo: colores.errorFondo, color: colores.errorTexto }
 }
 
+const DESCRIPCION_PAGO = { NEQUI: 'transferencia', TARJETA: 'tarjeta', EFECTIVO: 'efectivo' }
+
 function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
   const [datos, setDatos] = useState({
-    metodo: pendiente.pagoMetodo === 'TARJETA' ? 'TARJETA' : 'NEQUI',
-    // RF032: por defecto se devuelve a la cuenta desde la que transfirió el cliente.
-    destino: pendiente.pagoMetodo === 'TARJETA' ? '' : (pendiente.cuentaOrigen || ''),
+    // RF032: se devuelve por donde pagó el cliente (transferencia→Nequi, tarjeta, efectivo).
+    metodo: pendiente.metodoSugerido || 'NEQUI',
+    destino: pendiente.metodoSugerido === 'NEQUI' || !pendiente.metodoSugerido ? (pendiente.cuentaOrigen || '') : '',
     monto: String(Math.round(Number(pendiente.pendiente) || 0)),
     correo: pendiente.correo || '',
     motivo: pendiente.motivoCancelacion || ''
@@ -81,28 +83,30 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
               <button type="button" aria-label="Cerrar" onClick={onCerrar} style={{ border: 'none', background: 'transparent', color: colores.textoSuave, fontSize: '20px', cursor: 'pointer' }}><FiX /></button>
             </div>
             <div style={{ padding: '18px 22px' }}>
-              <span style={etiqueta}>Reembolsar a</span>
-              <div role="radiogroup" aria-label="Medio de reembolso" style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
-                <button type="button" role="radio" aria-checked={datos.metodo === 'NEQUI'} onClick={() => setDatos(p => ({ ...p, metodo: 'NEQUI' }))} style={chip(datos.metodo === 'NEQUI')}>Nequi</button>
-                <button type="button" role="radio" aria-checked={datos.metodo === 'TARJETA'} onClick={() => setDatos(p => ({ ...p, metodo: 'TARJETA' }))} style={chip(datos.metodo === 'TARJETA')}>Tarjeta</button>
+              <div style={{ backgroundColor: colores.mint, borderRadius: radios.sm, padding: '12px 14px', marginBottom: '14px' }}>
+                <span style={{ ...etiqueta, marginBottom: '2px' }}>El cliente pagó por {DESCRIPCION_PAGO[datos.metodo]}</span>
+                <strong style={{ color: colores.texto, fontSize: '14.5px' }}>
+                  {datos.metodo === 'NEQUI' && (pendiente.cuentaOrigen
+                    ? `Se reembolsa a su Nequi ${pendiente.cuentaOrigen}`
+                    : 'Se reembolsa por Nequi: falta el celular')}
+                  {datos.metodo === 'TARJETA' && 'Se reembolsa a la misma tarjeta'}
+                  {datos.metodo === 'EFECTIVO' && 'Se devuelve en efectivo'}
+                </strong>
+                {datos.metodo === 'TARJETA' && pendiente.pagoMetodo === 'TARJETA' && (
+                  <small style={{ color: colores.textoSuave, display: 'block' }}>La pasarela lo procesa automáticamente.</small>
+                )}
+                {datos.metodo === 'EFECTIVO' && (
+                  <small style={{ color: colores.textoSuave, display: 'block' }}>Queda registrado como completado al entregar el dinero.</small>
+                )}
               </div>
-              {datos.metodo === 'TARJETA' && pendiente.pagoMetodo === 'TARJETA' && (
-                <small style={{ color: colores.textoSuave, display: 'block', marginTop: '-6px', marginBottom: '12px' }}>
-                  El pago se cobró con tarjeta en línea: el reembolso se solicita a la pasarela automáticamente.
-                </small>
-              )}
               <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <label style={etiqueta} htmlFor="re-destino">{datos.metodo === 'NEQUI' ? 'Celular Nequi *' : 'Últimos 4 dígitos (opcional)'}</label>
-                  <input id="re-destino" inputMode="numeric" value={datos.destino} maxLength={datos.metodo === 'NEQUI' ? 13 : 4} onChange={cambiar('destino')} style={{ ...input, width: '100%', padding: '0 12px' }} />
-                  {datos.metodo === 'NEQUI' && pendiente.cuentaOrigen && (
-                    <small style={{ color: colores.textoSuave }}>
-                      {datos.destino.replace(/\s/g, '') === pendiente.cuentaOrigen
-                        ? 'Es la cuenta desde la que pagó el cliente.'
-                        : `El cliente pagó desde ${pendiente.cuentaOrigen}.`}
-                    </small>
-                  )}
-                </div>
+                {datos.metodo === 'NEQUI' && !pendiente.cuentaOrigen && (
+                  <div className="col-12 col-md-6">
+                    <label style={etiqueta} htmlFor="re-destino">Celular Nequi *</label>
+                    <input id="re-destino" inputMode="numeric" value={datos.destino} maxLength={13} onChange={cambiar('destino')} placeholder="3001234567" style={{ ...input, width: '100%', padding: '0 12px' }} />
+                    <small style={{ color: colores.textoSuave }}>El pago se registró en el punto: pídeselo al cliente.</small>
+                  </div>
+                )}
                 <div className="col-12 col-md-6">
                   <label style={etiqueta} htmlFor="re-monto">Monto *</label>
                   <input id="re-monto" type="number" min="1" step="1" value={datos.monto} onChange={cambiar('monto')} style={{ ...input, width: '100%', padding: '0 12px', ...cifrasTabulares }} />
@@ -122,7 +126,7 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
             <div style={{ borderTop: `1px solid ${colores.borde}`, backgroundColor: colores.superficie, padding: '14px 22px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button type="button" className="btn" onClick={onCerrar} disabled={guardando} style={{ ...btnGhost, minHeight: '44px' }}>Cancelar</button>
               <button type="submit" className="btn" disabled={guardando} style={{ ...btnPrimario, minHeight: '44px' }}>
-                {guardando ? 'Registrando…' : 'Registrar reembolso'}
+                {guardando ? 'Registrando…' : `Reembolsar ${formatearDinero(Number(datos.monto) || 0)}`}
               </button>
             </div>
           </form>
@@ -286,10 +290,10 @@ function Reembolsos() {
             return (
               <button key={p.id} type="button" role="tab" aria-selected={activa} onClick={() => setPestana(p.id)} style={{
                 border: 'none', background: 'transparent', padding: '10px 14px', cursor: 'pointer', whiteSpace: 'nowrap', fontWeight: 600, fontSize: '14px',
-                color: activa ? colores.primario : colores.textoSuave, borderBottom: `2px solid ${activa ? colores.primario : 'transparent'}`, marginBottom: '-1px'
+                color: activa ? colores.primarioTexto : colores.textoSuave, borderBottom: `2px solid ${activa ? colores.primario : 'transparent'}`, marginBottom: '-1px'
               }}>
                 {p.etiqueta}
-                <span style={{ ...estiloBadge(activa ? colores.mint : colores.superficie, activa ? colores.primario : colores.textoSuave), marginLeft: '8px', height: '20px' }}>{p.cantidad}</span>
+                <span style={{ ...estiloBadge(activa ? colores.mint : colores.superficie, activa ? colores.primarioTexto : colores.textoSuave), marginLeft: '8px', height: '20px' }}>{p.cantidad}</span>
               </button>
             )
           })}

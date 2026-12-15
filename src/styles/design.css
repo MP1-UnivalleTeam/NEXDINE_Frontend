@@ -34,6 +34,7 @@
   --nx-info-fondo: #EFF6FF;
   --nx-info-texto: #1D4ED8;
   --nx-info-borde: #BFDBFE;
+  --nx-error: #DC2626;
   --nx-sidebar: var(--nx-primario);
 }
 
@@ -64,6 +65,7 @@
   --nx-info-fondo: #0F1F3D;
   --nx-info-texto: #93C5FD;
   --nx-info-borde: #1E3A8A;
+  --nx-error: #F87171;
   --nx-sidebar: color-mix(in srgb, var(--nx-primario) 30%, #0B1220);
 }
 
@@ -385,3 +387,29 @@ body {
   box-shadow: 0 0 0 1000px var(--nx-tarjeta) inset;
   caret-color: var(--nx-texto);
 }
+
+/* Botones grises de Bootstrap: en oscuro su gris por defecto no se lee. */
+:root[data-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: var(--nx-texto);
+  --bs-btn-border-color: #475569;
+  --bs-btn-hover-color: var(--nx-texto);
+  --bs-btn-hover-bg: var(--nx-borde);
+  --bs-btn-hover-border-color: #64748B;
+  --bs-btn-active-color: var(--nx-texto);
+  --bs-btn-active-bg: var(--nx-borde);
+  --bs-btn-active-border-color: #64748B;
+  --bs-btn-disabled-color: var(--nx-texto-suave);
+  --bs-btn-disabled-border-color: var(--nx-borde);
+}
+
+/* Utilidades de color de Bootstrap: sus tonos claros no se leen sobre fondo oscuro. */
+:root[data-theme="dark"] .text-success { color: var(--nx-exito-texto) !important; }
+:root[data-theme="dark"] .text-danger { color: var(--nx-error-texto) !important; }
+:root[data-theme="dark"] .text-warning { color: var(--nx-advertencia-texto) !important; }
+:root[data-theme="dark"] .text-primary,
+:root[data-theme="dark"] .text-info { color: var(--nx-info-texto) !important; }
+:root[data-theme="dark"] .bg-success-subtle { background-color: var(--nx-exito-fondo) !important; }
+:root[data-theme="dark"] .border-success-subtle { border-color: var(--nx-exito-borde) !important; }
+:root[data-theme="dark"] .bg-danger-subtle { background-color: var(--nx-error-fondo) !important; }
+:root[data-theme="dark"] .border-danger-subtle { border-color: var(--nx-error-borde) !important; }
+:root[data-theme="dark"] .bg-warning-subtle { background-color: var(--nx-advertencia-fondo) !important; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiAlertTriangle, FiX, FiXCircle } from 'react-icons/fi'
+import { FiX, FiXCircle } from 'react-icons/fi'
+import AvisoReembolso from './AvisoReembolso.jsx'
 import { colores, sombras, radios, tarjeta, btnGhost, input } from '../styles/tokens.js'
 
 const MOTIVOS_RAPIDOS = [
@@ -75,12 +76,7 @@ function ModalCancelarPedido({
                 Solo se pueden cancelar pedidos que todavía no pasaron a preparación. Esta acción no se puede deshacer.
               </p>
 
-              {pagado && (
-                <div role="note" style={{ backgroundColor: colores.advertenciaFondo, color: colores.advertenciaTexto, borderRadius: radios.sm, padding: '10px 12px', fontSize: '13px', marginBottom: '14px', display: 'flex', gap: '8px' }}>
-                  <FiAlertTriangle style={{ flexShrink: 0, marginTop: '2px' }} />
-                  <span>{avisoPago}</span>
-                </div>
-              )}
+              <AvisoReembolso pedidoId={pedido?.id} modo="cancelar" notaPersonal={pagado ? avisoPago : ''} />
 
               <label htmlFor="motivo-cancelacion" style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, color: colores.texto, marginBottom: '6px' }}>
                 Motivo de la anulación *

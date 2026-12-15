@@ -271,7 +271,7 @@ function GestionCupones({ onClose }) {
         <header className="d-flex align-items-center justify-content-between gap-3"
           style={{ padding: '18px 22px', borderBottom: `1px solid ${colores.borde}` }}>
           <div className="d-flex align-items-center gap-2">
-            <FiTag color={colores.primario} size={20} />
+            <FiTag color={colores.primarioTexto} size={20} />
             <div>
               <h2 id="gestion-cupones-titulo" style={{ margin: 0, fontSize: '19px', color: colores.primarioTexto }}>
                 Gestión de cupones
