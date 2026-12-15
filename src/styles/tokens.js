@@ -14,7 +14,7 @@
  */
 export const colores = {
   // Identidad
-  primario: 'var(--nx-primario)',          // #0B6E4F Verde bosque vivo (6.2:1 con texto blanco): navbar, CTAs, marcas
+  primario: 'var(--nx-primario)',          // #1A3C34 Verde bosque profundo (el original del proyecto): navbar, CTAs, marcas
   primarioTexto: 'var(--nx-primario-texto)', // El mismo verde como texto o ícono; más claro en modo oscuro
   secundario: 'var(--nx-secundario)',      // #2D6A4F Verde interactivo: hover, acciones secundarias
   mint: 'var(--nx-mint)',                  // #E8F5E9 Superficie suave: selección activa, contadores
