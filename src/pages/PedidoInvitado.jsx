@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiArrowLeft, FiUser, FiMapPin, FiPhone, FiCheckCircle, FiClipboard, FiCreditCard, FiDollarSign, FiRepeat, FiLock, FiTruck } from 'react-icons/fi'
 import { crearPedidoInvitado, agregarItemPedido, confirmarPedido, cancelarPedido } from '../services/pedidos.js'
-import { seleccionarMetodoPago, pagarTransferenciaSimulada } from '../services/pagos.js'
+import { seleccionarMetodoPago, pagarTransferenciaSimulada, pagarTarjetaSimulada } from '../services/pagos.js'
 import { obtenerPerfil } from '../services/perfil.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { obtenerMensajeError } from '../services/mensajes.js'
-import { metodosPagoParaServicio, etiquetaMetodoPago, esPagoEnLinea } from '../utils/pagos.js'
+import { metodosPagoParaServicio, etiquetaMetodoPago, esPagoEnLinea, BANCOS_PSE } from '../utils/pagos.js'
 import SelectorSucursal from '../components/SelectorSucursal.jsx'
 import FormularioTarjeta, { TARJETA_VACIA, faltantesTarjeta } from '../components/FormularioTarjeta.jsx'
 import {
@@ -61,7 +61,8 @@ function PedidoInvitado() {
   const [error, setError] = useState('')
   const [pedidoConfirmado, setPedidoConfirmado] = useState(null)
   const [metodoPago, setMetodoPago] = useState('')
-  const [cuentaNequi, setCuentaNequi] = useState('')
+  const [bancoPse, setBancoPse] = useState('')
+  const [cuentaTransferencia, setCuentaTransferencia] = useState('')
   const [datosTarjeta, setDatosTarjeta] = useState(TARJETA_VACIA)
   const [pagadoAhora, setPagadoAhora] = useState(false)
 
@@ -125,11 +126,15 @@ function PedidoInvitado() {
       setError('Selecciona un método de pago para continuar.')
       return
     }
-    if (metodoPago === 'TRANSFERENCIA' && !/^3\d{9}$/.test(cuentaNequi.replace(/\s/g, ''))) {
-      setError('Indica el celular Nequi desde el que harás la transferencia (10 dígitos, empieza por 3).')
+    if (metodoPago === 'TRANSFERENCIA' && !bancoPse) {
+      setError('Selecciona el banco desde el que pagarás por PSE.')
       return
     }
-    if (metodoPago === 'TRANSFERENCIA') {
+    if (metodoPago === 'TRANSFERENCIA' && !/^\d{6,20}$/.test(cuentaTransferencia.replace(/\s/g, ''))) {
+      setError('Indica el número de cuenta (o celular) desde el que transfieres: entre 6 y 20 dígitos.')
+      return
+    }
+    if (metodoPago === 'TARJETA') {
       const falta = faltantesTarjeta(datosTarjeta)
       if (falta) {
         setError(falta)
@@ -157,7 +162,7 @@ function PedidoInvitado() {
       })
 
       try {
-        await seleccionarMetodoPago(pedido.id, metodoPago, metodoPago === 'TRANSFERENCIA' ? cuentaNequi.replace(/\s/g, '') : undefined)
+        await seleccionarMetodoPago(pedido.id, metodoPago, metodoPago === 'TRANSFERENCIA' ? cuentaTransferencia.replace(/\s/g, '') : undefined)
       } catch (err) {
         throw new Error(obtenerMensajeError(err, 'No fue posible registrar el método de pago.'))
       }
@@ -183,9 +188,14 @@ function PedidoInvitado() {
         cuponCodigo: cupon?.codigo
       })
 
-      // Simulación: la transferencia hecha en la web queda pagada al confirmar el pedido.
+      // Simulación: la transferencia (PSE) o la tarjeta hechas en la web quedan pagadas al confirmar el pedido.
+      // El reembolso, si lo hay, vuelve a la misma cuenta o a la misma tarjeta.
       if (metodoPago === 'TRANSFERENCIA') {
-        await pagarTransferenciaSimulada(pedido.id, cuentaNequi.replace(/\s/g, ''))
+        await pagarTransferenciaSimulada(pedido.id, cuentaTransferencia.replace(/\s/g, ''), bancoPse)
+        setPagadoAhora(true)
+      }
+      if (metodoPago === 'TARJETA') {
+        await pagarTarjetaSimulada(pedido.id, datosTarjeta.numero.replace(/\D/g, '').slice(-4))
         setPagadoAhora(true)
       }
       setDatosTarjeta(TARJETA_VACIA)
@@ -240,9 +250,9 @@ function PedidoInvitado() {
               <FiDollarSign style={{ marginRight: '5px' }} /> Pagarás en efectivo al recibir o recoger tu pedido.
             </p>
           )}
-          {metodoPago === 'TRANSFERENCIA' && pagadoAhora && (
+          {(metodoPago === 'TRANSFERENCIA' || metodoPago === 'TARJETA') && pagadoAhora && (
             <p style={{ color: colores.exitoTexto, fontSize: '12.5px', marginBottom: '12px' }}>
-              <FiCheckCircle style={{ marginRight: '5px' }} /> Pago recibido. Si cancelas el pedido, el restaurante gestionará tu reembolso.
+              <FiCheckCircle style={{ marginRight: '5px' }} /> Pago recibido. Si cancelas el pedido, el reembolso vuelve {metodoPago === 'TARJETA' ? 'a la misma tarjeta' : 'a la misma cuenta'}.
             </p>
           )}
           <p style={{ color: colores.textoSuave, fontSize: '13px' }}>
@@ -433,7 +443,7 @@ function PedidoInvitado() {
                       const activo = metodoPago === metodo.valor
                       const Icono = ICONOS_METODO[metodo.valor] || FiDollarSign
                       return (
-                        <div className="col-6" key={metodo.valor}>
+                        <div className="col-12 col-sm-4" key={metodo.valor}>
                           <label
                             style={{
                               cursor: 'pointer',
@@ -455,7 +465,6 @@ function PedidoInvitado() {
                               onChange={() => {
                                 setMetodoPago(metodo.valor)
                                 setError('')
-                                if (metodo.valor === 'TRANSFERENCIA' && !cuentaNequi) setCuentaNequi(formData.telefono)
                               }}
                               style={{ accentColor: colores.primario }}
                             />
@@ -473,25 +482,50 @@ function PedidoInvitado() {
                   )}
                   {metodoPago === 'TRANSFERENCIA' && (
                     <div style={{ marginTop: '10px' }}>
-                      <label htmlFor="pedido-cuenta-nequi" className="form-label small fw-semibold">Celular Nequi desde el que transfieres *</label>
+                      <label htmlFor="pedido-banco-pse" className="form-label small fw-semibold">Banco (PSE) *</label>
+                      <select
+                        id="pedido-banco-pse"
+                        value={bancoPse}
+                        onChange={(e) => {
+                          const banco = e.target.value
+                          setBancoPse(banco)
+                          setError('')
+                          // Nequi y Daviplata usan el celular como número de cuenta.
+                          if (['Nequi', 'Daviplata'].includes(banco) && !cuentaTransferencia) {
+                            setCuentaTransferencia(formData.telefono)
+                          }
+                        }}
+                        style={{ ...input2, width: '100%', marginBottom: '10px' }}
+                      >
+                        <option value="">Selecciona tu banco</option>
+                        {BANCOS_PSE.map(banco => <option key={banco} value={banco}>{banco}</option>)}
+                      </select>
+                      <label htmlFor="pedido-cuenta-transferencia" className="form-label small fw-semibold">
+                        {['Nequi', 'Daviplata'].includes(bancoPse) ? 'Celular de la cuenta *' : 'Número de cuenta *'}
+                      </label>
                       <input
-                        id="pedido-cuenta-nequi"
-                        type="tel"
+                        id="pedido-cuenta-transferencia"
+                        type="text"
                         inputMode="numeric"
-                        maxLength={13}
-                        value={cuentaNequi}
-                        onChange={(e) => setCuentaNequi(e.target.value)}
-                        placeholder="3001234567"
-                        aria-describedby="pedido-cuenta-nequi-ayuda"
+                        maxLength={24}
+                        value={cuentaTransferencia}
+                        onChange={(e) => setCuentaTransferencia(e.target.value.replace(/[^\d\s]/g, ''))}
+                        placeholder={['Nequi', 'Daviplata'].includes(bancoPse) ? '3001234567' : 'Número de tu cuenta'}
+                        aria-describedby="pedido-cuenta-transferencia-ayuda"
                         style={{ ...input2, width: '100%' }}
                       />
-                      <small id="pedido-cuenta-nequi-ayuda" style={{ color: colores.textoSuave }}>
-                        Si el pedido se cancela y hay reembolso, el dinero vuelve a esta cuenta.
+                      <small id="pedido-cuenta-transferencia-ayuda" style={{ color: colores.textoSuave }}>
+                        Si el pedido se cancela y hay reembolso, el dinero vuelve a esta misma cuenta.
                       </small>
                     </div>
                   )}
-                  {metodoPago === 'TRANSFERENCIA' && (
-                    <FormularioTarjeta valor={datosTarjeta} onChange={setDatosTarjeta} />
+                  {metodoPago === 'TARJETA' && (
+                    <>
+                      <FormularioTarjeta valor={datosTarjeta} onChange={setDatosTarjeta} />
+                      <small style={{ display: 'block', color: colores.textoSuave, marginTop: '6px' }}>
+                        Si el pedido se cancela y hay reembolso, el dinero vuelve a esta misma tarjeta.
+                      </small>
+                    </>
                   )}
                   {pagoEnLineaSeleccionado && (
                     <div style={{
