@@ -13,6 +13,14 @@ export async function seleccionarMetodoPago(pedidoId, metodo, cuentaOrigen) {
   return response.data
 }
 
+export async function pagarTransferenciaSimulada(pedidoId, cuentaOrigen) {
+  // Simulación: el backend da por pagada la transferencia del cliente (no hay pasarela real).
+  const response = await api.post(`/api/pedidos/${pedidoId}/pago/transferencia-simulada`, null, {
+    params: { cuentaOrigen }
+  })
+  return response.data
+}
+
 export async function registrarMontoEfectivo(pedidoId, montoRecibido) {
   const response = await api.put(`/api/pedidos/${pedidoId}/pago/efectivo`, null, {
     params: { montoRecibido }

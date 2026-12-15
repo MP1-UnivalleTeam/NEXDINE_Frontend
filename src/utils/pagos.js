@@ -62,13 +62,13 @@ export const METODOS_PAGO = {
   TRANSFERENCIA: {
     valor: 'TRANSFERENCIA',
     etiqueta: 'Transferencia',
-    descripcion: 'Transferencia bancaria; el pago se confirma al verificarla.'
+    descripcion: 'Pagas ahora por transferencia y el pedido queda pagado.'
   }
 }
 
 const METODOS_POR_SERVICIO = {
-  DOMICILIO: ['EFECTIVO', 'TARJETA', 'TRANSFERENCIA'],
-  PARA_LLEVAR: ['EFECTIVO', 'TARJETA', 'TRANSFERENCIA']
+  DOMICILIO: ['EFECTIVO', 'TRANSFERENCIA'],
+  PARA_LLEVAR: ['EFECTIVO', 'TRANSFERENCIA']
 }
 
 export function normalizarEstadoPago(estado) {

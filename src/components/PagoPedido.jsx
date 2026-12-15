@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  FiAlertCircle, FiCheckCircle, FiCreditCard, FiDollarSign, FiLock, FiRefreshCw,
+  FiAlertCircle, FiCheckCircle, FiDollarSign, FiLock, FiRefreshCw,
   FiRepeat, FiXCircle
 } from 'react-icons/fi'
 import {
@@ -14,7 +14,6 @@ import {
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { formatearDinero } from '../utils/dinero.js'
 import EstadoPagoBadge from './EstadoPagoBadge.jsx'
-import FormularioTarjeta from './FormularioTarjeta.jsx'
 import {
   esBackendPagoNoDisponible,
   estaPagado,
@@ -31,7 +30,6 @@ const ROLES_CONFIRMACION = ['MESERO', 'ADMINISTRADOR', 'SUPERADMIN']
 
 const METODOS = [
   { valor: 'EFECTIVO', etiqueta: 'Efectivo', icono: FiDollarSign },
-  { valor: 'TARJETA', etiqueta: 'Tarjeta', icono: FiCreditCard },
   { valor: 'TRANSFERENCIA', etiqueta: 'Transferencia', icono: FiRepeat }
 ]
 
@@ -95,7 +93,6 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
   const estadoPedido = String(pagoActual?.estado || pedido?.estado || '').toUpperCase()
   const cancelado = estadoPedido === 'CANCELADO'
   const tipoServicio = pagoActual?.tipoServicio || pedido?.tipoServicio
-  const esDomicilio = tipoServicio === 'DOMICILIO'
   const metodoActual = pagoActual?.pagoMetodo || ''
   const admiteEfectivo = metodoActual === 'EFECTIVO'
   const esTarjeta = metodoActual === 'TARJETA'
@@ -246,12 +243,6 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
     } finally {
       setProcesando('')
     }
-  }
-
-  const solicitarCobroTarjeta = () => {
-    setError('')
-    setAviso('')
-    setNota('El cobro con tarjeta todavía no está disponible. No se realizó ningún cargo.')
   }
 
   if (!pedidoId) return null
@@ -591,9 +582,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
                 </small>
               )}
 
-              {esTarjeta && esDomicilio ? (
-                <FormularioTarjeta onSolicitarCobro={solicitarCobroTarjeta} />
-              ) : puedeConfirmar ? (
+              {puedeConfirmar ? (
                 esTarjeta ? (
                   <small style={{
                     display: 'block',

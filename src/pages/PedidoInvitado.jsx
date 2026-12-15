@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiArrowLeft, FiUser, FiMapPin, FiPhone, FiCheckCircle, FiClipboard, FiCreditCard, FiDollarSign, FiRepeat, FiLock, FiTruck } from 'react-icons/fi'
 import { crearPedidoInvitado, agregarItemPedido, confirmarPedido, cancelarPedido } from '../services/pedidos.js'
-import { seleccionarMetodoPago } from '../services/pagos.js'
+import { seleccionarMetodoPago, pagarTransferenciaSimulada } from '../services/pagos.js'
 import { obtenerPerfil } from '../services/perfil.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { metodosPagoParaServicio, etiquetaMetodoPago, esPagoEnLinea } from '../utils/pagos.js'
 import SelectorSucursal from '../components/SelectorSucursal.jsx'
+import FormularioTarjeta, { TARJETA_VACIA, faltantesTarjeta } from '../components/FormularioTarjeta.jsx'
 import {
   obtenerSucursalesDisponibles,
   obtenerContextoMenu
@@ -61,6 +62,8 @@ function PedidoInvitado() {
   const [pedidoConfirmado, setPedidoConfirmado] = useState(null)
   const [metodoPago, setMetodoPago] = useState('')
   const [cuentaNequi, setCuentaNequi] = useState('')
+  const [datosTarjeta, setDatosTarjeta] = useState(TARJETA_VACIA)
+  const [pagadoAhora, setPagadoAhora] = useState(false)
 
   // Cliente con sesión: se prellenan sus datos de contacto (un invitado recibe 401 y sigue vacío).
   useEffect(() => {
@@ -126,6 +129,13 @@ function PedidoInvitado() {
       setError('Indica el celular Nequi desde el que harás la transferencia (10 dígitos, empieza por 3).')
       return
     }
+    if (metodoPago === 'TRANSFERENCIA') {
+      const falta = faltantesTarjeta(datosTarjeta)
+      if (falta) {
+        setError(falta)
+        return
+      }
+    }
     if (pagoEnLineaSeleccionado && formData.tipoServicio === 'DOMICILIO') {
       setError(
         'El pago a domicilio en línea requiere pago anticipado. Continúa con el pedido y registra el pago en el resumen.'
@@ -173,6 +183,12 @@ function PedidoInvitado() {
         cuponCodigo: cupon?.codigo
       })
 
+      // Simulación: la transferencia hecha en la web queda pagada al confirmar el pedido.
+      if (metodoPago === 'TRANSFERENCIA') {
+        await pagarTransferenciaSimulada(pedido.id, cuentaNequi.replace(/\s/g, ''))
+        setPagadoAhora(true)
+      }
+      setDatosTarjeta(TARJETA_VACIA)
       setPedidoConfirmado(pedidoFinal)
       vaciarCarrito()
     } catch (err) {
@@ -224,14 +240,9 @@ function PedidoInvitado() {
               <FiDollarSign style={{ marginRight: '5px' }} /> Pagarás en efectivo al recibir o recoger tu pedido.
             </p>
           )}
-          {metodoPago === 'TARJETA' && (
-            <p style={{ color: colores.textoSuave, fontSize: '12.5px', marginBottom: '12px' }}>
-              <FiCreditCard style={{ marginRight: '5px' }} /> El pago con tarjeta queda pendiente de confirmación.
-            </p>
-          )}
-          {metodoPago === 'TRANSFERENCIA' && (
-            <p style={{ color: colores.textoSuave, fontSize: '12.5px', marginBottom: '12px' }}>
-              <FiRepeat style={{ marginRight: '5px' }} /> El restaurante confirmará tu pago al verificar la transferencia.
+          {metodoPago === 'TRANSFERENCIA' && pagadoAhora && (
+            <p style={{ color: colores.exitoTexto, fontSize: '12.5px', marginBottom: '12px' }}>
+              <FiCheckCircle style={{ marginRight: '5px' }} /> Pago recibido (simulado). Si cancelas el pedido, el restaurante gestionará tu reembolso.
             </p>
           )}
           <p style={{ color: colores.textoSuave, fontSize: '13px' }}>
@@ -478,6 +489,9 @@ function PedidoInvitado() {
                         Si el pedido se cancela y hay reembolso, el dinero vuelve a esta cuenta.
                       </small>
                     </div>
+                  )}
+                  {metodoPago === 'TRANSFERENCIA' && (
+                    <FormularioTarjeta valor={datosTarjeta} onChange={setDatosTarjeta} />
                   )}
                   {pagoEnLineaSeleccionado && (
                     <div style={{
