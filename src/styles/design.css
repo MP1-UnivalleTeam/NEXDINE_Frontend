@@ -362,3 +362,26 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Registro: opciones de tipo de cuenta */
+.registro-opcion {
+  border: 1px solid var(--nx-borde);
+  border-radius: 12px;
+  padding: 14px;
+  background-color: var(--nx-tarjeta);
+  min-height: 72px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.registro-opcion:hover,
+.registro-opcion:focus-visible {
+  border-color: var(--nx-primario);
+  background-color: var(--nx-mint);
+}
+
+/* El autocompletado del navegador no debe cambiar el fondo de los campos */
+.form-control:-webkit-autofill,
+.form-control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--nx-texto);
+  box-shadow: 0 0 0 1000px var(--nx-tarjeta) inset;
+  caret-color: var(--nx-texto);
+}

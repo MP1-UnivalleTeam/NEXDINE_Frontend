@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FiArrowLeft, FiCheckCircle, FiUserPlus, FiXCircle } from 'react-icons/fi'
+import { FiBriefcase, FiEye, FiEyeOff, FiCheckCircle, FiChevronRight, FiEdit2, FiShoppingBag, FiUserPlus, FiXCircle } from 'react-icons/fi'
 import { registrarCliente, registrarDueno } from '../services/clientes.js'
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { colores, sombras, radios, btnPrimario, btnGhost, input } from '../styles/tokens.js'
@@ -33,6 +33,7 @@ function Registro() {
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [registrado, setRegistrado] = useState(false)
+  const [verContrasena, setVerContrasena] = useState(false)
 
   const cambiar = (event) => {
     const { name, value } = event.target
@@ -129,7 +130,7 @@ function Registro() {
             NEXDINE
           </h3>
           <p style={{ color: colores.textoSuave, margin: 0, fontSize: '14px' }}>
-            {tipoCuenta === 'ADMINISTRADOR' ? 'Crea la cuenta del dueño del restaurante' : 'Crea tu cuenta de cliente'}
+            {tipoCuenta === null ? 'Elige cómo vas a usar NEXDINE' : 'Completa tus datos para crear la cuenta'}
           </p>
         </div>
 
@@ -145,57 +146,51 @@ function Registro() {
         )}
 
         {tipoCuenta === null ? (
-          <div>
-            <p className="small text-muted mb-3">Selecciona el tipo de cuenta que deseas crear.</p>
-
-            <button
-              type="button"
-              className="btn w-100 text-start mb-2"
-              onClick={() => setTipoCuenta('CLIENTE')}
-              style={{ border: `1px solid ${colores.borde}`, borderRadius: '12px', padding: '14px', backgroundColor: colores.tarjeta }}
-            >
-              <span className="d-flex align-items-center gap-3">
-                <span style={{
-                  width: '40px', height: '40px', borderRadius: '50%', backgroundColor: colores.mint,
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  color: colores.primarioTexto, flexShrink: 0
-                }}>
-                  <i className="fa-solid fa-user"></i>
+          <div role="group" aria-label="Tipo de cuenta" className="d-grid gap-2">
+            {[
+              { tipo: 'CLIENTE', Icono: FiShoppingBag, titulo: 'Quiero hacer pedidos', texto: 'Cuenta de cliente: pide, sigue tus pedidos y consulta tu historial.' },
+              { tipo: 'ADMINISTRADOR', Icono: FiBriefcase, titulo: 'Soy dueño de un restaurante', texto: 'Cuenta de administrador: gestiona sucursales, menú, personal y reportes.' }
+            ].map(({ tipo, Icono, titulo, texto }) => (
+              <button
+                key={tipo}
+                type="button"
+                className="btn w-100 text-start registro-opcion"
+                onClick={() => setTipoCuenta(tipo)}
+              >
+                <span className="d-flex align-items-center gap-3">
+                  <span style={{
+                    width: '44px', height: '44px', borderRadius: '50%', backgroundColor: colores.mint,
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    color: colores.primarioTexto, flexShrink: 0
+                  }}>
+                    <Icono size={20} aria-hidden="true" />
+                  </span>
+                  <span style={{ flex: 1 }}>
+                    <strong className="d-block" style={{ color: colores.texto }}>{titulo}</strong>
+                    <small style={{ color: colores.textoSuave }}>{texto}</small>
+                  </span>
+                  <FiChevronRight size={18} aria-hidden="true" style={{ color: colores.textoSuave, flexShrink: 0 }} />
                 </span>
-                <span>
-                  <strong className="d-block" style={{ color: colores.texto }}>Registrar cliente</strong>
-                  <small className="text-muted">Crea una cuenta para que el cliente realice pedidos.</small>
-                </span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="btn w-100 text-start mb-2"
-              onClick={() => setTipoCuenta('ADMINISTRADOR')}
-              style={{ border: `1px solid ${colores.borde}`, borderRadius: '12px', padding: '14px', backgroundColor: colores.tarjeta }}
-            >
-              <span className="d-flex align-items-center gap-3">
-                <span style={{
-                  width: '40px', height: '40px', borderRadius: '50%', backgroundColor: colores.mint,
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  color: colores.primarioTexto, flexShrink: 0
-                }}>
-                  <i className="fa-solid fa-shield-halved"></i>
-                </span>
-                <span>
-                  <strong className="d-block" style={{ color: colores.texto }}>Registrar para el dueño de la empresa</strong>
-                  <small className="text-muted">Crea la cuenta correspondiente al dueño/administrador del restaurante.</small>
-                </span>
-              </span>
-            </button>
-
-            <small className="d-block text-muted text-center mt-2">
-              Los clientes no realizan pedidos de administración.
-            </small>
+              </button>
+            ))}
           </div>
         ) : (
         <form onSubmit={enviar} noValidate>
+          <div className="d-flex align-items-center justify-content-between mb-3" style={{
+            backgroundColor: colores.mint, borderRadius: radios.md, padding: '8px 12px'
+          }}>
+            <strong style={{ color: colores.primarioTexto, fontSize: '13.5px' }}>
+              {tipoCuenta === 'ADMINISTRADOR' ? 'Cuenta de dueño de restaurante' : 'Cuenta de cliente'}
+            </strong>
+            <button
+              type="button"
+              className="btn btn-link p-0 d-flex align-items-center gap-1"
+              style={{ color: colores.primarioTexto, fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}
+              onClick={() => { setTipoCuenta(null); setError('') }}
+            >
+              <FiEdit2 size={13} aria-hidden="true" /> Cambiar
+            </button>
+          </div>
           <div className="mb-3">
             <label className="form-label fw-semibold" htmlFor="registro-nombre">Nombre completo</label>
             <input
@@ -207,6 +202,7 @@ function Registro() {
               value={datos.nombre}
               onChange={cambiar}
               autoComplete="name"
+              placeholder="Como aparece en tu documento"
               required
             />
           </div>
@@ -222,12 +218,13 @@ function Registro() {
               value={datos.correo}
               onChange={cambiar}
               autoComplete="email"
+              placeholder="tucorreo@ejemplo.com"
               required
             />
           </div>
 
-          <div className="row g-3 mb-3">
-            <div className="col-sm-6">
+          <div className="mb-3">
+            <div>
               <label className="form-label fw-semibold" htmlFor="registro-celular">Celular</label>
               <input
                 id="registro-celular"
@@ -238,10 +235,14 @@ function Registro() {
                 value={datos.celular}
                 onChange={cambiar}
                 autoComplete="tel"
+                placeholder="3001234567"
                 required
               />
             </div>
-            <div className="col-sm-6">
+          </div>
+
+          <div className="mb-3">
+            <div>
               <label className="form-label fw-semibold" htmlFor="registro-direccion">Dirección</label>
               <input
                 id="registro-direccion"
@@ -252,6 +253,7 @@ function Registro() {
                 value={datos.direccion}
                 onChange={cambiar}
                 autoComplete="street-address"
+                placeholder="Calle 10 # 5-20, barrio"
                 required
               />
             </div>
@@ -262,22 +264,24 @@ function Registro() {
               <label className="form-label fw-semibold" htmlFor="registro-contrasena">Contraseña</label>
               <input
                 id="registro-contrasena"
-                type="password"
+                type={verContrasena ? 'text' : 'password'}
                 name="contrasena"
                 className="form-control"
                 style={input}
                 value={datos.contrasena}
                 onChange={cambiar}
                 autoComplete="new-password"
+                aria-describedby="registro-contrasena-ayuda"
                 minLength={6}
                 required
               />
+              <small id="registro-contrasena-ayuda" style={{ color: colores.textoSuave }}>Mínimo 6 caracteres.</small>
             </div>
             <div className="col-sm-6">
               <label className="form-label fw-semibold" htmlFor="registro-confirmacion">Confirmar contraseña</label>
               <input
                 id="registro-confirmacion"
-                type="password"
+                type={verContrasena ? 'text' : 'password'}
                 name="confirmacion"
                 className="form-control"
                 style={input}
@@ -291,9 +295,20 @@ function Registro() {
           </div>
 
           <button
+            type="button"
+            className="btn btn-link p-0 d-inline-flex align-items-center gap-2 mb-3"
+            style={{ color: colores.textoSuave, fontSize: '13px', textDecoration: 'none' }}
+            aria-pressed={verContrasena}
+            onClick={() => setVerContrasena(v => !v)}
+          >
+            {verContrasena ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
+            {verContrasena ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
+          </button>
+
+          <button
             type="submit"
             className="btn w-100 d-flex align-items-center justify-content-center gap-2"
-            style={{ ...btnPrimario }}
+            style={{ ...btnPrimario, minHeight: '46px' }}
             disabled={enviando}
           >
             {enviando ? (
@@ -310,37 +325,11 @@ function Registro() {
         </form>
         )}
 
-        <div className="text-center mt-3">
-          <small style={{ color: colores.textoSuave }}>
+        <div className="text-center mt-4 pt-3" style={{ borderTop: `1px solid ${colores.borde}` }}>
+          <small style={{ color: colores.textoSuave, fontSize: '13.5px' }}>
             ¿Ya tienes cuenta? <Link to="/login" style={{ color: colores.secundario, fontWeight: 600 }}>Inicia sesión</Link>
           </small>
         </div>
-
-        {tipoCuenta !== null && (
-          <button
-            type="button"
-            className="btn w-100 mt-2 d-flex align-items-center justify-content-center gap-2"
-            style={{ ...btnGhost, minHeight: '42px' }}
-            onClick={() => { setTipoCuenta(null); setError(''); setRegistrado(false) }}
-          >
-            <FiArrowLeft /> Cambiar tipo de cuenta
-          </button>
-        )}
-
-        <button
-          type="button"
-          className="btn w-100 mt-3 d-flex align-items-center justify-content-center gap-2"
-          style={{ ...btnGhost, minHeight: '42px' }}
-          onClick={() => navigate('/login')}
-        >
-          <FiArrowLeft /> Volver al inicio de sesión
-        </button>
-
-        <small style={{ display: 'block', color: colores.textoSuave, fontSize: '11.5px', marginTop: '14px', textAlign: 'center' }}>
-          {tipoCuenta === 'ADMINISTRADOR'
-            ? 'El registro crea la cuenta del dueño del restaurante.'
-            : 'El registro crea una cuenta de cliente para hacer pedidos.'}
-        </small>
       </div>
     </div>
   )
