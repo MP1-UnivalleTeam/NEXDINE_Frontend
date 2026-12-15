@@ -64,9 +64,6 @@ function FormularioTarjeta({ valor, onChange }) {
             value={valor.cvc} onChange={(e) => poner({ cvc: soloDigitos(e.target.value).slice(0, 4) })} style={campo} />
         </div>
       </div>
-      <small style={{ display: 'block', color: colores.textoSuave, marginTop: '8px', fontSize: '11.5px' }}>
-        Simulación: no se hace ningún cobro y estos datos no se guardan ni se envían.
-      </small>
     </div>
   )
 }

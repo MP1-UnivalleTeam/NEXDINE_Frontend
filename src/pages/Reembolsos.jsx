@@ -9,7 +9,7 @@ import {
   actualizarEstadoReembolso, enviarComprobanteReembolso
 } from '../services/reembolsos.js'
 import { obtenerEmisor } from '../services/facturas.js'
-import { generarComprobanteReembolso, enmascarar } from '../utils/comprobanteReembolso.js'
+import { generarComprobanteReembolso } from '../utils/comprobanteReembolso.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { nombreArchivoSeguro } from '../utils/exportar.js'
 import { colores, radios, sombras, tarjeta, btnPrimario, btnGhost, input, estiloBadge, cifrasTabulares } from '../styles/tokens.js'
@@ -28,7 +28,7 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
   const [datos, setDatos] = useState({
     // RF032: se devuelve por donde pagó el cliente (transferencia→Nequi, tarjeta, efectivo).
     metodo: pendiente.metodoSugerido || 'NEQUI',
-    destino: pendiente.metodoSugerido === 'NEQUI' || !pendiente.metodoSugerido ? (pendiente.cuentaOrigen || '') : '',
+    destino: '',
     monto: String(Math.round(Number(pendiente.pendiente) || 0)),
     correo: pendiente.correo || '',
     motivo: pendiente.motivoCancelacion || ''
@@ -48,7 +48,7 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
     const monto = Number(datos.monto)
     if (!(monto > 0)) return setError('Indica un monto mayor que cero.')
     if (monto > Number(pendiente.pendiente)) return setError(`El monto no puede superar ${formatearDinero(pendiente.pendiente)}.`)
-    if (datos.metodo === 'NEQUI' && !/^3\d{9}$/.test(datos.destino.replace(/\s/g, ''))) {
+    if (datos.metodo === 'NEQUI' && !pendiente.tieneCuentaOrigen && !/^3\d{9}$/.test(datos.destino.replace(/\s/g, ''))) {
       return setError('Escribe el celular Nequi del cliente (10 dígitos, empieza por 3).')
     }
     if (datos.correo.trim() && !CORREO_VALIDO.test(datos.correo.trim())) return setError('El correo no es válido.')
@@ -86,9 +86,9 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
               <div style={{ backgroundColor: colores.mint, borderRadius: radios.sm, padding: '12px 14px', marginBottom: '14px' }}>
                 <span style={{ ...etiqueta, marginBottom: '2px' }}>El cliente pagó por {DESCRIPCION_PAGO[datos.metodo]}</span>
                 <strong style={{ color: colores.texto, fontSize: '14.5px' }}>
-                  {datos.metodo === 'NEQUI' && (pendiente.cuentaOrigen
-                    ? `Se reembolsa a su Nequi ${pendiente.cuentaOrigen}`
-                    : 'Se reembolsa por Nequi: falta el celular')}
+                  {datos.metodo === 'NEQUI' && (pendiente.tieneCuentaOrigen
+                    ? 'Se procesará el reembolso'
+                    : 'Se reembolsa por transferencia: falta el celular')}
                   {datos.metodo === 'TARJETA' && 'Se reembolsa a la misma tarjeta'}
                   {datos.metodo === 'EFECTIVO' && 'Se devuelve en efectivo'}
                 </strong>
@@ -100,7 +100,7 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
                 )}
               </div>
               <div className="row g-3">
-                {datos.metodo === 'NEQUI' && !pendiente.cuentaOrigen && (
+                {datos.metodo === 'NEQUI' && !pendiente.tieneCuentaOrigen && (
                   <div className="col-12 col-md-6">
                     <label style={etiqueta} htmlFor="re-destino">Celular Nequi *</label>
                     <input id="re-destino" inputMode="numeric" value={datos.destino} maxLength={13} onChange={cambiar('destino')} placeholder="3001234567" style={{ ...input, width: '100%', padding: '0 12px' }} />
@@ -275,7 +275,7 @@ function Reembolsos() {
         <div style={{ marginBottom: '20px' }}>
           <UbicacionActual />
           <h2 style={{ margin: 0, fontWeight: 700, color: colores.texto }}>Reembolsos</h2>
-          <small style={{ color: colores.textoSuave }}>Devoluciones a Nequi o tarjeta de pedidos cancelados que ya estaban pagados.</small>
+          <small style={{ color: colores.textoSuave }}>Devoluciones de pedidos cancelados que ya estaban pagados.</small>
         </div>
 
         {mensaje.texto && (
@@ -348,7 +348,7 @@ function Reembolsos() {
                       <span style={estiloBadge(estado.fondo, estado.color)}>{estado.texto}</span>
                     </div>
                     <small style={{ color: colores.textoSuave, display: 'block' }}>
-                      {r.metodo === 'NEQUI' ? 'Nequi' : 'Tarjeta'} {enmascarar(r.destino)} · {new Date(r.fechaCreacion).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}
+                      {r.metodo === 'NEQUI' ? 'Transferencia' : 'Tarjeta'} · {new Date(r.fechaCreacion).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}
                       {r.referenciaExterna ? ` · Ref. ${r.referenciaExterna}` : ''}
                     </small>
                     {r.fechaEnvioCorreo && <small style={{ color: colores.exitoTexto }}>Comprobante enviado a {r.correo}</small>}

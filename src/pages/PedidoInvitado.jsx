@@ -242,7 +242,7 @@ function PedidoInvitado() {
           )}
           {metodoPago === 'TRANSFERENCIA' && pagadoAhora && (
             <p style={{ color: colores.exitoTexto, fontSize: '12.5px', marginBottom: '12px' }}>
-              <FiCheckCircle style={{ marginRight: '5px' }} /> Pago recibido (simulado). Si cancelas el pedido, el restaurante gestionará tu reembolso.
+              <FiCheckCircle style={{ marginRight: '5px' }} /> Pago recibido. Si cancelas el pedido, el restaurante gestionará tu reembolso.
             </p>
           )}
           <p style={{ color: colores.textoSuave, fontSize: '13px' }}>

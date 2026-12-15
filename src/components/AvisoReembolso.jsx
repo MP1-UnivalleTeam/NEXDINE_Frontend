@@ -7,7 +7,7 @@ import { colores, radios } from '../styles/tokens.js'
 const COMO_PAGO = { NEQUI: 'transferencia', TARJETA: 'tarjeta', EFECTIVO: 'efectivo' }
 
 function adonde(info) {
-  if (info.metodo === 'NEQUI') return info.destino ? `a tu Nequi ${info.destino}` : 'por Nequi (el restaurante te pedirá el número)'
+  if (info.metodo === 'NEQUI') return 'a tu banco'
   if (info.metodo === 'TARJETA') return 'a la misma tarjeta con la que pagaste'
   return 'en efectivo en el restaurante'
 }
