@@ -31,8 +31,7 @@ export const MODULOS = {
   reembolsos: { ruta: '/reembolsos', etiqueta: 'Reembolsos', icono: 'fa-rotate-left', roles: ADMINS, descripcion: 'Devoluciones de pedidos cancelados' },
   productos: { ruta: '/productos', etiqueta: 'Productos', icono: 'fa-utensils', roles: ADMINS, descripcion: 'Carta, precios y disponibilidad' },
   usuarios: { ruta: '/dashboard', etiqueta: 'Usuarios', icono: 'fa-users', roles: ADMINS, descripcion: 'Personal y cuentas' },
-  sucursales: { ruta: '/sucursales', etiqueta: 'Sucursales', icono: 'fa-store', roles: [ROLES.SUPERADMIN], descripcion: 'Sedes del restaurante' },
-  horarios: { ruta: '/horarios', etiqueta: 'Horarios', icono: 'fa-clock', roles: ADMINS, descripcion: 'Horario de atención' },
+  sucursales: { ruta: '/sucursales', etiqueta: 'Sucursales', icono: 'fa-store', roles: ADMINS, descripcion: 'Sedes y horario de atención' },
   impuestos: { ruta: '/impuestos', etiqueta: 'Impuestos', icono: 'fa-percent', roles: [ROLES.SUPERADMIN], descripcion: 'Tasa de impuesto' },
   recordatorios: { ruta: '/recordatorios', etiqueta: 'Recordatorios', icono: 'fa-bell', roles: ADMINS, descripcion: 'Avisos automáticos' },
   menu: { ruta: '/menu', etiqueta: 'Ver menú', icono: 'fa-book-open', roles: [ROLES.CLIENTE], descripcion: 'Carta del restaurante' },
@@ -48,7 +47,7 @@ const SECCIONES = [
   { titulo: 'Pedir', modulos: ['menu', 'misPedidos', 'favoritos'] },
   { titulo: 'Ventas', modulos: ['reportes', 'reembolsos'] },
   { titulo: 'Catálogo', modulos: ['productos'] },
-  { titulo: 'Administración', modulos: ['usuarios', 'sucursales', 'horarios', 'impuestos', 'recordatorios'] }
+  { titulo: 'Administración', modulos: ['usuarios', 'sucursales', 'impuestos', 'recordatorios'] }
 ]
 
 /** Orden especial para roles operativos: su módulo principal va primero. */

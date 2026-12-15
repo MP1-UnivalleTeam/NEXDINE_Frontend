@@ -1,11 +1,22 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiPlus, FiX, FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiHome, FiMapPin, FiPhone } from 'react-icons/fi'
+import { FiPlus, FiX, FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiHome, FiMapPin, FiPhone, FiClock } from 'react-icons/fi'
 import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
 import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import { obtenerMensajeError, MENSAJES } from '../services/mensajes.js'
+import { obtenerHorarios } from '../services/horarios.js'
+import ModalHorarios, { BadgeHorario, DIAS } from '../components/ModalHorarios.jsx'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, estiloBadge, input } from '../styles/tokens.js'
+
+/** Resume el horario de hoy de una sucursal, p. ej. "Hoy 11:00 – 22:00". */
+function textoHorarioHoy(estado) {
+  if (!estado) return 'Horario no disponible'
+  if (!estado.configurado) return '' // la etiqueta ya dice "Sin horario"
+  const hoy = ((new Date().getDay() + 6) % 7) + 1 // 1 = lunes … 7 = domingo
+  const dia = estado.horarios.find(h => h.diaSemana === hoy && h.activo)
+  return dia ? `Hoy ${dia.horaApertura} – ${dia.horaCierre}` : `${DIAS[hoy - 1]}: cerrado`
+}
 
 function Sucursales() {
   const [currentUser, setCurrentUser] = useState(null)
@@ -25,6 +36,10 @@ function Sucursales() {
   const [errorMessage, setErrorMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  // RF044: el horario de cada sucursal se ve y se edita desde su tarjeta.
+  const [horarios, setHorarios] = useState({})
+  const [sucursalHorario, setSucursalHorario] = useState(null)
 
   useEffect(() => {
     checkAuth()
@@ -52,10 +67,10 @@ function Sucursales() {
     try {
       const response = await api.get('/api/auth/me')
       setCurrentUser(response.data)
-      if (response.data.rol !== 'SUPERADMIN') {
+      if (response.data.rol !== 'SUPERADMIN' && response.data.rol !== 'ADMINISTRADOR') {
         navigate('/dashboard')
       } else {
-        await loadSucursales()
+        await loadSucursales(response.data.rol)
       }
     } catch (err) {
       navigate('/login')
@@ -64,10 +79,14 @@ function Sucursales() {
     }
   }
 
-  const loadSucursales = async () => {
+  const loadSucursales = async (rol = currentUser?.rol) => {
     try {
-      const response = await api.get('/sucursales')
-      setSucursales(response.data)
+      // El administrador solo ve (y configura) su propia sucursal.
+      const response = await api.get(rol === 'SUPERADMIN' ? '/sucursales' : '/mesas/sucursales')
+      const lista = Array.isArray(response.data) ? response.data : []
+      setSucursales(lista)
+      const estados = await Promise.all(lista.map(s => obtenerHorarios(s.id).catch(() => null)))
+      setHorarios(Object.fromEntries(lista.map((s, i) => [s.id, estados[i]])))
     } catch (err) {
       console.error('Error cargando sucursales:', err)
     }
@@ -189,13 +208,14 @@ function Sucursales() {
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
 
   if (!currentUser) return null
 
+  const esSuperadmin = currentUser.rol === 'SUPERADMIN'
   const activas = sucursales.filter(s => s.activa).length
 
   return (
@@ -214,11 +234,13 @@ function Sucursales() {
                 : 'Sin sucursales registradas'}
             </small>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <button className="btn" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
-              <FiPlus style={{ marginRight: '5px' }} /> Crear Sucursal
-            </button>
-          </div>
+          {esSuperadmin && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+              <button className="btn" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
+                <FiPlus style={{ marginRight: '5px' }} /> Crear Sucursal
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Mensajes */}
@@ -275,7 +297,7 @@ function Sucursales() {
                       width: '40px', height: '40px',
                       borderRadius: radios.md,
                       backgroundColor: colores.mint,
-                      color: colores.primario,
+                      color: colores.primarioTexto,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       flexShrink: 0
                     }}>
@@ -315,9 +337,22 @@ function Sucursales() {
                       <FiPhone size={14} style={{ color: colores.textoSuaveClaro, flexShrink: 0 }} />
                       <span style={{ color: colores.textoSuave }}>{s.telefono || '—'}</span>
                     </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <FiClock size={14} style={{ color: colores.textoSuaveClaro, flexShrink: 0 }} />
+                      {textoHorarioHoy(horarios[s.id]) && <span style={{ color: colores.textoSuave }}>{textoHorarioHoy(horarios[s.id])}</span>}
+                      <BadgeHorario estado={horarios[s.id]} />
+                    </div>
                   </div>
 
-                  <div className="row g-2 mt-3">
+                  <button
+                    className="btn w-100 mt-3"
+                    onClick={() => setSucursalHorario(s)}
+                    style={{ ...btnGhost, minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                  >
+                    <FiClock /> Configurar horario
+                  </button>
+
+                  {esSuperadmin && <div className="row g-2 mt-2">
                     <div className="col-4">
                       <button
                         className="btn w-100"
@@ -347,7 +382,7 @@ function Sucursales() {
                       <button
                         className="btn w-100"
                         title="Eliminar sucursal"
-                        onClick={() => setSucursalAEliminar(s)}
+                        onClick={() => { setSucursalAEliminar(s); setShowDeleteModal(true) }}
                         style={{
                           ...btnGhost,
                           minHeight: '44px',
@@ -358,13 +393,26 @@ function Sucursales() {
                         <FiTrash2 />
                       </button>
                     </div>
-                  </div>
+                  </div>}
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      {sucursalHorario && (
+        <ModalHorarios
+          sucursal={sucursalHorario}
+          onCerrar={() => setSucursalHorario(null)}
+          onGuardado={(id, datos) => {
+            setHorarios(prev => ({ ...prev, [id]: datos }))
+            setSucursalHorario(null)
+            setSuccessMessage('Horario guardado. Fuera de él los clientes no podrán hacer pedidos.')
+            setTimeout(() => setSuccessMessage(''), 4000)
+          }}
+        />
+      )}
 
       {/* Modal Crear / Editar */}
       {showModal && (

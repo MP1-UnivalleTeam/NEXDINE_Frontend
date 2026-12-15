@@ -77,7 +77,7 @@ function Inicio() {
 
   const alertas = useMemo(() => {
     const lista = []
-    if (cerrada) lista.push({ tipo: 'aviso', texto: cerrada, ruta: MODULOS.horarios.ruta, accion: 'Ver horarios' })
+    if (cerrada) lista.push({ tipo: 'aviso', texto: cerrada, ruta: MODULOS.sucursales.ruta, accion: 'Ver horarios' })
     const sinConfirmar = porEtapa.PENDIENTE.filter(p => minutosDesde(p.fechaCreacion) >= 15)
     if (sinConfirmar.length) lista.push({ tipo: 'aviso', texto: `${sinConfirmar.length} pedido(s) llevan más de 15 minutos sin confirmar.`, ruta: MODULOS.pedidos.ruta, accion: 'Revisar' })
     const listos = porEtapa.LISTO.filter(p => minutosDesde(p.fechaCreacion) >= 10)
@@ -94,7 +94,7 @@ function Inicio() {
   if (!currentUser) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -131,7 +131,7 @@ function Inicio() {
             <div style={{ ...tarjeta, padding: '18px', height: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <h2 id="titulo-flujo" style={{ fontSize: '1rem', fontWeight: 700, color: colores.texto, margin: 0 }}>Pedidos en curso</h2>
-                <a href={MODULOS.pedidos.ruta} style={{ fontSize: '13px', fontWeight: 600, color: colores.primario, textDecoration: 'none' }}>
+                <a href={MODULOS.pedidos.ruta} style={{ fontSize: '13px', fontWeight: 600, color: colores.primarioTexto, textDecoration: 'none' }}>
                   Ver todos <FiArrowRight aria-hidden="true" />
                 </a>
               </div>
@@ -185,7 +185,7 @@ function Inicio() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '10px' }}>
             {ACCESOS.map(clave => MODULOS[clave]).filter(m => m.roles.includes(currentUser.rol)).map(m => (
               <a key={m.ruta} href={m.ruta} style={{ ...tarjeta, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: colores.texto }}>
-                <span style={{ width: '38px', height: '38px', borderRadius: radios.md, backgroundColor: colores.mint, color: colores.primario, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: '38px', height: '38px', borderRadius: radios.md, backgroundColor: colores.mint, color: colores.primarioTexto, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <i className={`fa-solid ${m.icono}`} aria-hidden="true"></i>
                 </span>
                 <span style={{ minWidth: 0 }}>

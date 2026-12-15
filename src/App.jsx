@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -19,7 +19,6 @@ import Recordatorios from './pages/Recordatorios.jsx'
 import Reembolsos from './pages/Reembolsos.jsx'
 import MisPedidos from './pages/MisPedidos.jsx'
 import Perfil from './pages/Perfil.jsx'
-import Horarios from './pages/Horarios.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Cocina from './pages/Cocina.jsx'
 import RutaProtegida, { RedireccionInicio } from './components/RutaProtegida.jsx'
@@ -56,7 +55,6 @@ function App() {
               ['productos', <Productos />],
               ['usuarios', <Dashboard />],
               ['sucursales', <Sucursales />],
-              ['horarios', <Horarios />],
               ['impuestos', <Impuestos />],
               ['recordatorios', <Recordatorios />],
               ['misPedidos', <MisPedidos />],
@@ -70,6 +68,8 @@ function App() {
               />
             ))}
 
+            {/* Los horarios ahora se configuran en cada tarjeta de sucursal. */}
+            <Route path="/horarios" element={<Navigate to="/sucursales" replace />} />
             <Route path="*" element={<RedireccionInicio />} />
           </Routes>
         </ErrorBoundary>
