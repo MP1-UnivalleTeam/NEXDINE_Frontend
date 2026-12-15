@@ -16,6 +16,7 @@ import { formatearDinero } from '../utils/dinero.js'
 import { etiquetaTipoServicio, etiquetaEstado } from '../utils/pedidos.js'
 import { etiquetaMetodoPago } from '../utils/pagos.js'
 import { colores, radios, tarjeta, btnPrimario, btnGhost, input, cifrasTabulares } from '../styles/tokens.js'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const numero = (valor) => Number(valor || 0).toLocaleString('es-CO')
 const porcentaje = (parte, total) => (total > 0 ? `${Math.round((parte / total) * 100)}%` : '0%')
@@ -51,7 +52,7 @@ function GraficoVentas({ serie, periodo }) {
         {/* Eje Y */}
         <div className="tnum" style={{
           height: `${alto}px`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-          fontSize: '11px', color: colores.textoSuave, textAlign: 'right', minWidth: '58px', ...cifrasTabulares
+          fontSize: '12px', color: colores.textoSuave, textAlign: 'right', minWidth: '58px', ...cifrasTabulares
         }}>
           <span>{formatearDinero(tope)}</span>
           <span>{formatearDinero(tope / 2)}</span>
@@ -100,7 +101,7 @@ function GraficoVentas({ serie, periodo }) {
           <div style={{ display: 'flex', gap: '2px', marginTop: '6px' }}>
             {serie.map((punto, i) => (
               <span key={i} style={{
-                flex: 1, minWidth: 0, textAlign: 'center', fontSize: '11px', color: colores.textoSuave,
+                flex: 1, minWidth: 0, textAlign: 'center', fontSize: '12px', color: colores.textoSuave,
                 overflow: 'hidden', whiteSpace: 'nowrap', textTransform: 'capitalize'
               }}>
                 {i % pasoEtiqueta === 0 ? etiquetaPunto(punto, periodo, true) : ''}
@@ -329,9 +330,7 @@ function Reportes() {
 
   if (!currentUser) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -347,11 +346,11 @@ function Reportes() {
             <small style={{ color: colores.textoSuave }}>{mayusculaInicial(textoRango)}</small>
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button type="button" className="btn" onClick={() => exportar('pdf')} disabled={!datos || Boolean(exportando)}
+            <button type="button" className="btn" onClick={() => exportar('pdf')} disabled={!datos || datos.ejemplo || Boolean(exportando)} title={datos?.ejemplo ? 'No se exportan datos de ejemplo' : undefined}
               style={{ ...btnGhost, minHeight: '44px' }}>
               <FiFileText style={{ marginRight: '6px' }} /> {exportando === 'pdf' ? 'Generando…' : 'Exportar PDF'}
             </button>
-            <button type="button" className="btn" onClick={() => exportar('excel')} disabled={!datos || Boolean(exportando)}
+            <button type="button" className="btn" onClick={() => exportar('excel')} disabled={!datos || datos.ejemplo || Boolean(exportando)} title={datos?.ejemplo ? 'No se exportan datos de ejemplo' : undefined}
               style={{ ...btnPrimario, minHeight: '44px' }}>
               <FiDownload style={{ marginRight: '6px' }} /> {exportando === 'excel' ? 'Generando…' : 'Exportar Excel'}
             </button>
@@ -434,10 +433,7 @@ function Reportes() {
         )}
 
         {cargando ? (
-          <div role="status" style={{ ...tarjeta, padding: '56px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-            <div style={{ marginTop: '10px' }}>Cargando reporte…</div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando reporte…" />
         ) : !datos ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
             <FiBarChart2 style={{ fontSize: '2rem', color: colores.textoSuaveClaro }} className="mb-2" />
@@ -450,7 +446,7 @@ function Reportes() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '18px' }}>
               {indicadores.map((dato, i) => (
                 <div key={dato.etiqueta} style={{ ...tarjeta, padding: '14px 16px', ...(i === 0 ? { gridColumn: 'span 2' } : {}) }}>
-                  <small style={{ color: colores.textoSuave, fontWeight: 600, textTransform: 'uppercase', fontSize: '11px', letterSpacing: '0.04em' }}>
+                  <small style={{ color: colores.textoSuave, fontWeight: 600, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '0.04em' }}>
                     {dato.etiqueta}
                   </small>
                   <div className="tnum" style={{ color: colores.texto, fontWeight: 800, fontSize: i === 0 ? '28px' : '20px', marginTop: '4px', ...cifrasTabulares }}>

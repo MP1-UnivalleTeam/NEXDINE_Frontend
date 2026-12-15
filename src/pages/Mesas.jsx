@@ -10,6 +10,7 @@ import Sidebar from '../components/Sidebar.jsx'
 import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import TarjetaPedido from '../components/TarjetaPedido.jsx'
 import ModalPedidoManual from '../components/ModalPedidoManual.jsx'
+import ModalPago from '../components/ModalPago.jsx'
 import { usePedidosActivos } from '../hooks/usePedidosActivos.js'
 import { actualizarEstadoPedido } from '../services/pedidos.js'
 import { etiquetaEstado } from '../utils/pedidos.js'
@@ -17,6 +18,8 @@ import { resumirPagosMesa } from '../utils/pagos.js'
 import { formatearDinero } from '../utils/dinero.js'
 import EstadoPagoBadge from '../components/EstadoPagoBadge.jsx'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, estiloBadge, input } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
+import { confirmar } from '../components/DialogoGlobal.jsx'
 
 // "1" → "Mesa 1"; cualquier otro nombre se muestra tal cual.
 const nombreMesa = (mesa) => {
@@ -65,6 +68,7 @@ function Mesas() {
   // Mesa seleccionada para consultar y administrar sus órdenes activas.
   const [mesaSeleccionada, setMesaSeleccionada] = useState(null)
   const [modalPedidoManual, setModalPedidoManual] = useState(false)
+  const [pedidoPago, setPedidoPago] = useState(null)
   const [pedidoActualizando, setPedidoActualizando] = useState(null)
 
   // Modal crear mesa
@@ -279,6 +283,7 @@ function Mesas() {
   }
 
   const handleToggleEstado = async (mesa) => {
+    if (mesa.activa && !await confirmar({ titulo: `¿Desactivar ${mesa.nombre}?`, mensaje: 'No se podrán tomar pedidos en esta mesa mientras esté desactivada.', confirmar: 'Desactivar', peligro: true })) return
     const params = new URLSearchParams()
     params.append('activa', !mesa.activa)
 
@@ -311,6 +316,20 @@ function Mesas() {
       conteoOrdenes[pedido.mesaId] = (conteoOrdenes[pedido.mesaId] || 0) + 1
     })
     return conteoOrdenes
+  }, [pedidos])
+
+  // Lo que el mesero necesita ver sin abrir la mesa: cuánto lleva, hace cuánto y si hay algo listo.
+  const resumenPorMesa = useMemo(() => {
+    const resumen = {}
+    pedidos.forEach(pedido => {
+      if (!pedido.mesaId) return
+      const r = resumen[pedido.mesaId] || { total: 0, desde: Infinity, listo: false }
+      r.total += Number(pedido.total) || 0
+      r.desde = Math.min(r.desde, new Date(pedido.fechaCreacion).getTime() || Infinity)
+      r.listo = r.listo || String(pedido.estado).toUpperCase() === 'LISTO'
+      resumen[pedido.mesaId] = r
+    })
+    return resumen
   }, [pedidos])
 
   const pedidosMesa = useMemo(() => {
@@ -351,6 +370,14 @@ function Mesas() {
     } finally {
       setPedidoActualizando(null)
     }
+  }
+
+  // Cobrar desde la propia mesa: el mesero no tiene que ir a "Pedidos" a buscar la cuenta.
+  const pagoConfirmado = async (resumen) => {
+    setSuccessMessage(`Pago confirmado para ${resumen?.numeroSeguimiento || pedidoPago?.numeroSeguimiento || 'el pedido'}.`)
+    setPedidoPago(null)
+    await recargarPedidos()
+    setTimeout(() => setSuccessMessage(''), 4500)
   }
 
   const pedidoManualCreado = async (pedido) => {
@@ -399,9 +426,7 @@ function Mesas() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -438,10 +463,10 @@ function Mesas() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
             {esAdmin && (
               <>
-                <button className="btn" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
+                <button type="button" className="btn" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
                   <FiPlus style={{ marginRight: '5px' }} /> Nueva Mesa
                 </button>
-                <button
+                <button type="button"
                   className="btn"
                   style={{ ...btnGhost, minHeight: '44px' }}
                   onClick={() => navigate('/sucursales')}
@@ -494,7 +519,7 @@ function Mesas() {
                   color: colores.texto
                 }}
               />
-              <button
+              <button type="button"
                 className="btn"
                 style={{
                   minHeight: '48px', borderRadius: radios.sm, fontWeight: 600,
@@ -652,13 +677,15 @@ function Mesas() {
               {mesasFiltradas.map(mesa => {
                 const visual = estiloMesa(mesa)
                 const ordenes = ordenesPorMesa[mesa.id] || 0
+                const resumenMesa = resumenPorMesa[mesa.id]
+                const minutosMesa = resumenMesa && Number.isFinite(resumenMesa.desde) ? Math.max(0, Math.floor((Date.now() - resumenMesa.desde) / 60000)) : 0
                 return (
                   <button
                     key={mesa.id}
                     type="button"
                     className="mesa-cuadro"
                     onClick={() => seleccionarMesa(mesa)}
-                    aria-label={`${nombreMesa(mesa)}: ${visual.etiqueta}${ordenes ? `, ${ordenes} órdenes activas` : ''}. Ver información`}
+                    aria-label={`${nombreMesa(mesa)}: ${visual.etiqueta}${ordenes ? `, ${ordenes} órdenes activas, ${formatearDinero(resumenMesa?.total || 0)}${resumenMesa?.listo ? ', pedido listo para entregar' : ''}` : ''}. Ver información`}
                     style={{
                       aspectRatio: '1 / 1',
                       width: '100%',
@@ -706,8 +733,18 @@ function Mesas() {
                       <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: visual.borde }} />
                       {visual.etiqueta}
                     </span>
+                    {resumenMesa && (
+                      <span className="tnum" style={{ fontSize: '13px', fontWeight: 600, color: colores.texto, textAlign: 'center' }}>
+                        {formatearDinero(resumenMesa.total)} · {minutosMesa} min
+                        {resumenMesa.listo && (
+                          <span style={{ display: 'block', marginTop: '2px', color: colores.exitoTexto, fontWeight: 700 }}>
+                            <FiCheckCircle size={12} aria-hidden="true" /> Listo para entregar
+                          </span>
+                        )}
+                      </span>
+                    )}
                     {esAdmin && sucursales.length > 1 && (
-                      <small style={{ color: colores.textoSuave, fontSize: '11px', textAlign: 'center' }}>
+                      <small style={{ color: colores.textoSuave, fontSize: '12px', textAlign: 'center' }}>
                         {getSucursalNombre(mesa.sucursalId)}
                       </small>
                     )}
@@ -894,6 +931,7 @@ function Mesas() {
                               onCambiarEstado={cambiarEstadoPedido}
                               actualizando={pedidoActualizando === pedido.id}
                               permitirAcciones={esAdmin || esMesero}
+                              onGestionarPago={setPedidoPago}
                               compacto
                             />
                           </div>
@@ -947,8 +985,8 @@ function Mesas() {
                       </div>
                     )}
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Nombre de la mesa</label>
-                      <input
+                      <label className="form-label small fw-semibold" htmlFor="campo-11">Nombre de la mesa</label>
+                      <input id="campo-11"
                         type="text" placeholder="Ej: Mesa 1" required
                         value={formData.nombre}
                         onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
@@ -957,8 +995,8 @@ function Mesas() {
                     </div>
                     {esSuperadmin && (
                       <div className="mb-3">
-                        <label className="form-label small fw-semibold">Sucursal</label>
-                        <select
+                        <label className="form-label small fw-semibold" htmlFor="campo-12">Sucursal</label>
+                        <select id="campo-12"
                           required value={formData.sucursalId}
                           onChange={(e) => setFormData({ ...formData, sucursalId: e.target.value })}
                           style={{ ...input, width: '100%' }}
@@ -1059,6 +1097,17 @@ function Mesas() {
             </div>
           </div>
         </>
+      )}
+
+      {pedidoPago && (
+        <ModalPago
+          pedido={pedidoPago}
+          rol={currentUser.rol}
+          capa={30}
+          onCerrar={() => setPedidoPago(null)}
+          onPagado={pagoConfirmado}
+          onPagoActualizado={recargarPedidos}
+        />
       )}
 
       {modalPedidoManual && mesaSeleccionada && (

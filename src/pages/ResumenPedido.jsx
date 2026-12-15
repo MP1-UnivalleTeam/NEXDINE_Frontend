@@ -103,10 +103,10 @@ function ResumenPedido() {
           <i className="fa-solid fa-circle-exclamation me-2"></i>{error}
         </div>
         <div className="d-flex gap-2 flex-wrap">
-          <button className="btn btn-sm" style={{ ...btnPrimario, minHeight: '40px' }} onClick={cargarResumen}>
+          <button type="button" className="btn btn-sm" style={{ ...btnPrimario, minHeight: '40px' }} onClick={cargarResumen}>
             <FiRefreshCw style={{ marginRight: '5px' }} /> Reintentar
           </button>
-          <button className="btn btn-sm" style={{ ...btnGhost, minHeight: '40px' }} onClick={() => navigate(-1)}>
+          <button type="button" className="btn btn-sm" style={{ ...btnGhost, minHeight: '40px' }} onClick={() => navigate(-1)}>
             <FiArrowLeft style={{ marginRight: '5px' }} /> Volver
           </button>
         </div>
@@ -124,10 +124,10 @@ function ResumenPedido() {
           Resumen del pedido
         </h2>
         <div className="d-flex gap-2 flex-wrap">
-          <button className="btn btn-sm btn-outline-secondary" onClick={cargarResumen}>
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={cargarResumen}>
             <FiRefreshCw style={{ marginRight: '5px' }} /> Actualizar
           </button>
-          <button
+          <button type="button"
             className="btn btn-sm btn-outline-secondary"
             onClick={() => navigate(obtenerContextoMenu() || '/menu')}
           >
@@ -215,7 +215,7 @@ function ResumenPedido() {
               )}
 
               <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">Base gravable</span>
+                <span className="text-muted">Subtotal sin impuestos</span>
                 <span>${dps(resumen.baseGravable)}</span>
               </div>
 
@@ -299,12 +299,12 @@ function ResumenPedido() {
             <FiXCircle style={{ marginRight: '5px' }} /> Cancelar pedido
           </button>
         )}
-        {resumen.estado !== 'CANCELADO' && <button
+        {resumen.estado !== 'CANCELADO' && <button type="button"
           className="btn flex-grow-1 flex-md-grow-0"
           style={{ ...btnPrimario, minHeight: '44px' }}
-          onClick={() => navigate('/carrito')}
+          onClick={() => navigate(obtenerContextoMenu() || '/menu')}
         >
-          <FiArrowLeft style={{ marginRight: '5px' }} /> Volver a editar
+          <FiArrowLeft style={{ marginRight: '5px' }} /> Volver al menú
         </button>}
       </div>
       {cancelando && (

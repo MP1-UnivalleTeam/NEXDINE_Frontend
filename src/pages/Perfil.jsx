@@ -5,9 +5,10 @@ import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
 import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import Avatar from '../components/Avatar.jsx'
-import { obtenerPerfil, actualizarPerfil, subirFotoPerfil, quitarFotoPerfil } from '../services/perfil.js'
+import { obtenerPerfil, actualizarPerfil, subirFotoPerfil, quitarFotoPerfil, cambiarContrasena } from '../services/perfil.js'
 import { ACENTOS, TEMAS, aplicarTema, aplicarAcento } from '../utils/tema.js'
 import { colores, radios, tarjeta, btnPrimario, btnGhost, input } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const etiqueta = { display: 'block', fontSize: '12.5px', fontWeight: 600, color: colores.texto, marginBottom: '5px' }
@@ -23,6 +24,7 @@ function Perfil() {
   const [guardando, setGuardando] = useState('')
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' })
   const archivo = useRef(null)
+  const [claves, setClaves] = useState({ actual: '', nueva: '', repetir: '' })
 
   useEffect(() => {
     api.get('/api/auth/me')
@@ -37,6 +39,8 @@ function Perfil() {
 
   const avisar = (tipo, texto) => {
     setMensaje({ tipo, texto })
+    // El mensaje está arriba y los botones abajo: se trae a la vista para que el resultado no pase desapercibido.
+    setTimeout(() => document.getElementById('perfil-mensaje')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50)
     if (tipo !== 'error') setTimeout(() => setMensaje({ tipo: '', texto: '' }), 4000)
   }
 
@@ -44,6 +48,23 @@ function Perfil() {
   const aplicar = (actualizado) => {
     setPerfil(actualizado)
     setCurrentUser(prev => ({ ...prev, ...actualizado }))
+  }
+
+  const guardarContrasena = async (e) => {
+    e.preventDefault()
+    if (!claves.actual) return avisar('error', 'Escribe tu contraseña actual.')
+    if (claves.nueva.length < 6) return avisar('error', 'La nueva contraseña debe tener al menos 6 caracteres.')
+    if (claves.nueva !== claves.repetir) return avisar('error', 'Las contraseñas nuevas no coinciden.')
+    setGuardando('clave')
+    try {
+      await cambiarContrasena(claves.actual, claves.nueva)
+      setClaves({ actual: '', nueva: '', repetir: '' })
+      avisar('exito', 'Contraseña actualizada. Úsala la próxima vez que inicies sesión.')
+    } catch (err) {
+      avisar('error', err.response?.data?.error || 'No fue posible cambiar la contraseña.')
+    } finally {
+      setGuardando('')
+    }
   }
 
   const guardarDatos = async (e) => {
@@ -121,9 +142,7 @@ function Perfil() {
 
   if (!currentUser || !perfil) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -142,7 +161,7 @@ function Perfil() {
         <h2 style={{ margin: '0 0 20px', fontWeight: 700, color: colores.texto }}>Mi perfil</h2>
 
         {mensaje.texto && (
-          <div role={mensaje.tipo === 'error' ? 'alert' : 'status'} style={{ ...tarjeta, backgroundColor: colorMensaje[0], color: colorMensaje[1], border: 'none', padding: '12px 16px', marginBottom: '16px', fontSize: '13.5px' }}>
+          <div id="perfil-mensaje" role={mensaje.tipo === 'error' ? 'alert' : 'status'} style={{ ...tarjeta, backgroundColor: colorMensaje[0], color: colorMensaje[1], border: 'none', padding: '12px 16px', marginBottom: '16px', fontSize: '13.5px' }}>
             {mensaje.texto}
           </div>
         )}
@@ -224,6 +243,24 @@ function Perfil() {
             <div className="col-12" style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button type="submit" className="btn" disabled={Boolean(guardando)} style={{ ...btnPrimario, minHeight: '44px' }}>
                 {guardando === 'datos' ? 'Guardando…' : 'Guardar datos'}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section style={seccion} aria-labelledby="titulo-clave">
+          <h5 id="titulo-clave" style={{ margin: '0 0 4px', fontWeight: 700, color: colores.texto }}>Cambiar contraseña</h5>
+          <p style={{ margin: '0 0 14px', fontSize: '13px', color: colores.textoSuave }}>Necesitas tu contraseña actual. Tu sesión sigue abierta después del cambio.</p>
+          <form onSubmit={guardarContrasena} className="row g-3">
+            {[['actual', 'Contraseña actual', 'current-password'], ['nueva', 'Nueva contraseña', 'new-password'], ['repetir', 'Repite la nueva contraseña', 'new-password']].map(([campo, texto, auto]) => (
+              <div key={campo} className="col-12 col-md-4">
+                <label style={etiqueta} htmlFor={`perfil-clave-${campo}`}>{texto}</label>
+                <input id={`perfil-clave-${campo}`} type="password" autoComplete={auto} value={claves[campo]} onChange={(e) => setClaves(p => ({ ...p, [campo]: e.target.value }))} style={{ ...input, width: '100%', padding: '0 12px' }} />
+              </div>
+            ))}
+            <div className="col-12" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="submit" className="btn" disabled={Boolean(guardando)} style={{ ...btnPrimario, minHeight: '44px' }}>
+                {guardando === 'clave' ? 'Guardando…' : 'Cambiar contraseña'}
               </button>
             </div>
           </form>

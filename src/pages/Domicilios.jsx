@@ -19,6 +19,7 @@ import { normalizarEstadoPago } from '../utils/pagos.js'
 import {
   colores, tarjeta, radios, btnGhost, estiloBadge, input
 } from '../styles/tokens.js'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const ROLES_PERSONAL = ['MESERO', 'COCINERO', 'ADMINISTRADOR', 'SUPERADMIN']
 
@@ -148,7 +149,7 @@ function Domicilios() {
     ? ultimaActualizacion.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
     : '—'
 
-  if (!currentUser) return null
+  if (!currentUser) return <PantallaCarga />
 
   return (
     <div className="nexdine-shell" style={{ display: 'flex', minHeight: '100vh', overflowX: 'hidden', backgroundColor: colores.fondo }}>
@@ -180,7 +181,7 @@ function Domicilios() {
                 <span style={{
                   marginLeft: '7px', minWidth: '20px', height: '20px', padding: '0 6px',
                   borderRadius: radios.full, backgroundColor: colores.primario, color: 'white',
-                  fontSize: '11px', fontWeight: 700, display: 'inline-flex',
+                  fontSize: '12px', fontWeight: 700, display: 'inline-flex',
                   alignItems: 'center', justifyContent: 'center'
                 }}>
                   {notificaciones.length}
@@ -323,10 +324,7 @@ function Domicilios() {
         </div>
 
         {cargando && pedidosFiltrados.length === 0 ? (
-          <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-            <div style={{ marginTop: '10px', fontSize: '13px' }}>Cargando domicilios…</div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando domicilios…" />
         ) : pedidosFiltrados.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
             <FiInbox style={{ fontSize: '2rem', color: colores.textoSuaveClaro }} />

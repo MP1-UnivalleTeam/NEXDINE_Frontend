@@ -9,6 +9,8 @@ import {
   eliminarRecordatorio, describirFrecuencia, proximaOcurrencia
 } from '../services/recordatorios.js'
 import { colores, radios, sombras, tarjeta, btnPrimario, btnGhost, input, estiloBadge } from '../styles/tokens.js'
+import { confirmar } from '../components/DialogoGlobal.jsx'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const etiqueta = { display: 'block', fontSize: '12.5px', fontWeight: 600, color: colores.texto, marginBottom: '5px' }
@@ -246,7 +248,7 @@ function Recordatorios() {
   }
 
   const eliminar = async (r) => {
-    if (!window.confirm(`¿Eliminar el recordatorio "${r.titulo}"?`)) return
+    if (!await confirmar({ titulo: '¿Eliminar el recordatorio?', mensaje: r.titulo, confirmar: 'Eliminar', peligro: true })) return
     try {
       await eliminarRecordatorio(r.id, origen)
       await cargar()
@@ -267,9 +269,7 @@ function Recordatorios() {
 
   if (!currentUser) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -358,9 +358,7 @@ function Recordatorios() {
         )}
 
         {cargando ? (
-          <div role="status" style={{ ...tarjeta, padding: '48px', textAlign: 'center' }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando…" />
         ) : ordenados.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
             <FiClock style={{ fontSize: '2rem', color: colores.textoSuaveClaro }} className="mb-2" />

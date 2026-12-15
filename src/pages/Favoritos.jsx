@@ -12,6 +12,7 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { obtenerContextoMenu } from '../utils/contextoMenu.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { colores, tarjeta, btnPrimario, btnGhost, estiloBadge, cifrasTabulares } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 function Favoritos() {
   const navigate = useNavigate()
@@ -104,9 +105,7 @@ function Favoritos() {
 
   if (cargando) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -194,6 +193,7 @@ function Favoritos() {
                     <div style={{ position: 'relative', aspectRatio: '16 / 10', backgroundColor: colores.superficie }}>
                       {producto.imagen ? (
                         <img
+                          loading="lazy" decoding="async"
                           src={producto.imagen}
                           alt={producto.nombre}
                           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}

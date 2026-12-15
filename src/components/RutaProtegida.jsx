@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
-import api from '../services/api.js'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import api, { usuarioEnCache } from '../services/api.js'
 import { rutaInicio, ubicarRuta } from '../config/navegacion.js'
 import { colores } from '../styles/tokens.js'
+import { PantallaCarga } from './Esqueletos.jsx'
+import { MenuLateral, MenuEnLayout } from './Sidebar.jsx'
 
 export const CLAVE_AVISO = 'nexdine.aviso'
 
@@ -13,21 +15,32 @@ export const CLAVE_AVISO = 'nexdine.aviso'
  */
 function RutaProtegida({ roles, children }) {
   const ubicacion = useLocation()
-  const [estado, setEstado] = useState({ cargando: true, usuario: null })
+  const navigate = useNavigate()
+  // Con sesión ya conocida se muestra la pantalla al instante y se revalida en silencio.
+  const [estado, setEstado] = useState(() => {
+    const usuario = usuarioEnCache()
+    return { cargando: !usuario, usuario }
+  })
 
   useEffect(() => {
     let activo = true
-    api.get('/api/auth/me')
+    const cargar = () => api.get('/api/auth/me')
       .then(({ data }) => { if (activo) setEstado({ cargando: false, usuario: data }) })
       .catch(() => { if (activo) setEstado({ cargando: false, usuario: null }) })
-    return () => { activo = false }
+    cargar()
+    // Cambios de perfil (foto, tema, nombre) refrescan el menú sin recargar.
+    window.addEventListener('nexdine:cambio', cargar)
+    return () => { activo = false; window.removeEventListener('nexdine:cambio', cargar) }
   }, [ubicacion.pathname])
+
+  const cerrarSesion = async () => {
+    try { await api.get('/logout') } catch { /* sesión ya cerrada */ }
+    navigate('/login')
+  }
 
   if (estado.cargando) {
     return (
-      <div role="status" aria-label="Cargando" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -48,7 +61,12 @@ function RutaProtegida({ roles, children }) {
     return <Navigate to={destino} replace />
   }
 
-  return children
+  return (
+    <MenuEnLayout.Provider value>
+      <MenuLateral currentUser={estado.usuario} onLogout={cerrarSesion} />
+      {children}
+    </MenuEnLayout.Provider>
+  )
 }
 
 /** Ruta desconocida o raíz: lleva al inicio del rol si hay sesión, si no al login. */
@@ -59,7 +77,9 @@ export function RedireccionInicio() {
       .then(({ data }) => setDestino(rutaInicio(data?.rol)))
       .catch(() => setDestino('/login'))
   }, [])
-  if (!destino) return null
+  if (!destino) {
+    return <div role="status" aria-label="Cargando" style={{ minHeight: '100vh', backgroundColor: colores.fondo }} />
+  }
   return <Navigate to={destino} replace />
 }
 

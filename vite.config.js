@@ -22,6 +22,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          // Librerías que casi no cambian en un chunk aparte: tras cada despliegue el navegador las reutiliza de caché.
+          manualChunks: {
+            vendor: ['react', 'react-dom', 'react-router-dom', 'axios']
+          }
+        }
+      }
+    },
     server: {
       port: 5173,
       proxy: {

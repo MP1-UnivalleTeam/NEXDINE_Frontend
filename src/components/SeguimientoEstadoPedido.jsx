@@ -148,14 +148,14 @@ function SeguimientoEstadoPedido({ resumen, onActualizado }) {
                 }} />
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  width: '22px', height: '22px', borderRadius: '50%', fontSize: '11px', fontWeight: 700,
+                  width: '22px', height: '22px', borderRadius: '50%', fontSize: '12px', fontWeight: 700,
                   backgroundColor: completado ? colores.primario : colores.superficie,
                   color: completado ? 'white' : colores.textoSuave
                 }}>
                   {completado && !actual ? <FiCheck size={12} /> : i + 1}
                 </span>
                 <small style={{
-                  display: 'block', marginTop: '4px', fontSize: '11.5px', lineHeight: 1.2,
+                  display: 'block', marginTop: '4px', fontSize: '12px', lineHeight: 1.2,
                   color: actual ? colores.texto : colores.textoSuave, fontWeight: actual ? 700 : 500
                 }}>
                   {etiquetaEstado(paso)}

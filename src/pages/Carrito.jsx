@@ -15,6 +15,7 @@ import { obtenerSugerencias } from '../services/pedidos.js'
 import { obtenerContextoMenu, obtenerSucursalesDisponibles } from '../utils/contextoMenu.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, cifrasTabulares } from '../styles/tokens.js'
+import { confirmar } from '../components/DialogoGlobal.jsx'
 
 const CLAVE_TOKEN = 'sessionToken'
 
@@ -41,7 +42,7 @@ function EncabezadoCarrito({ sucursal, totalItems, irAlMenu }) {
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
               <strong style={{ color: colores.primarioTexto, fontSize: '14px' }}>NEXDINE</strong>
-              <small style={{ color: colores.secundario, fontSize: '9px', letterSpacing: '0.12em' }}>GOURMET POS</small>
+              <small style={{ color: colores.secundario, fontSize: '12px', letterSpacing: '0.12em' }}>GOURMET POS</small>
             </span>
           </button>
           <span className="d-none d-md-block" style={{ height: '28px', borderLeft: `1px solid ${colores.borde}` }} />
@@ -50,8 +51,8 @@ function EncabezadoCarrito({ sucursal, totalItems, irAlMenu }) {
           }}>
             <FiMapPin size={16} color={colores.secundario} />
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-              <small style={{ color: colores.textoSuave, fontSize: '10px' }}>Ubicación</small>
-              <strong style={{ color: colores.texto, fontSize: '11px' }}>
+              <small style={{ color: colores.textoSuave, fontSize: '12px' }}>Ubicación</small>
+              <strong style={{ color: colores.texto, fontSize: '12px' }}>
                 {sucursal?.nombre || 'Selecciona una sucursal'}
               </strong>
             </span>
@@ -79,7 +80,7 @@ function EncabezadoCarrito({ sucursal, totalItems, irAlMenu }) {
             <span style={{
               position: 'absolute', top: '-4px', right: '-5px', minWidth: '18px',
               height: '18px', padding: '0 4px', borderRadius: radios.full,
-              backgroundColor: colores.primario, color: '#fff', fontSize: '10px',
+              backgroundColor: colores.primario, color: '#fff', fontSize: '12px',
               fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>{totalItems}</span>
           </span>
@@ -277,7 +278,7 @@ function Carrito() {
               {sucursal?.nombre && (
                 <span className="ms-auto d-none d-sm-inline-flex align-items-center gap-2" style={{
                 backgroundColor: colores.superficie, borderRadius: radios.full, padding: '6px 11px',
-                fontSize: '10px', fontWeight: 700, color: colores.textoSuave
+                fontSize: '12px', fontWeight: 700, color: colores.textoSuave
               }}>
                   PEDIDO PARA · {sucursal.nombre}
                 </span>
@@ -308,7 +309,7 @@ function Carrito() {
                   <FiArrowLeft style={{ marginRight: '6px' }} /> Explorar el menú
                 </button>
               </div>
-              <small style={{ color: colores.textoSuave, fontSize: '11px', marginTop: '10px' }}>
+              <small style={{ color: colores.textoSuave, fontSize: '12px', marginTop: '10px' }}>
                 <FiCheckCircle style={{ marginRight: '5px' }} /> Los precios y la disponibilidad se confirman al pedir.
               </small>
             </section>
@@ -316,7 +317,7 @@ function Carrito() {
             <section style={{ marginTop: '20px' }}>
               <div className="d-flex align-items-end justify-content-between gap-3 mb-3">
                 <div>
-                  <small style={{ color: colores.secundario, fontWeight: 700, letterSpacing: '0.06em', fontSize: '10px' }}>
+                  <small style={{ color: colores.secundario, fontWeight: 700, letterSpacing: '0.06em', fontSize: '12px' }}>
                     <FiCoffee style={{ marginRight: '5px' }} /> DESCUBRE EL MENÚ
                   </small>
                   <h2 style={{ color: colores.primarioTexto, fontSize: '19px', fontWeight: 700, margin: '3px 0 0' }}>
@@ -371,21 +372,21 @@ function Carrito() {
                     <div className="col" key={producto.id}>
                       <article style={{ ...tarjeta, height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                         {producto.imagen ? (
-                          <img src={producto.imagen} alt={producto.nombre} style={{ width: '100%', height: '132px', objectFit: 'cover' }} />
+                          <img loading="lazy" decoding="async" src={producto.imagen} alt={producto.nombre} style={{ width: '100%', height: '132px', objectFit: 'cover' }} />
                         ) : (
                           <div style={{ height: '132px', backgroundColor: colores.superficie, display: 'flex', alignItems: 'center', justifyContent: 'center', color: colores.textoSuaveClaro }}>
                             <FiCoffee size={26} />
                           </div>
                         )}
                         <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                          <small style={{ color: colores.secundario, fontWeight: 700, textTransform: 'uppercase', fontSize: '9px', letterSpacing: '0.04em' }}>
+                          <small style={{ color: colores.secundario, fontWeight: 700, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '0.04em' }}>
                             {producto.categoria || 'Recomendado'}
                           </small>
                           <h3 style={{ color: colores.texto, fontSize: '14px', fontWeight: 700, margin: '4px 0' }}>
                             {producto.nombre}
                           </h3>
                           <p style={{
-                            color: colores.textoSuave, fontSize: '11px', margin: '0 0 12px',
+                            color: colores.textoSuave, fontSize: '12px', margin: '0 0 12px',
                             display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden'
                           }}>
                             {producto.descripcion?.trim() || 'Preparado para disfrutar.'}
@@ -395,7 +396,7 @@ function Carrito() {
                               {formatoPrecio(producto.precio)}
                             </strong>
                             <button type="button" className="btn" aria-label={`Agregar ${producto.nombre}`}
-                              style={{ ...btnPrimario, minHeight: '36px', padding: '0 10px', fontSize: '11px' }}
+                              style={{ ...btnPrimario, minHeight: '36px', padding: '0 10px', fontSize: '12px' }}
                               onClick={() => abrirRecomendacion(producto)}>
                               <FiPlus style={{ marginRight: '4px' }} /> Agregar
                             </button>
@@ -423,10 +424,12 @@ function Carrito() {
               </div>
             )}
 
-            <div className="row mt-3">
-              <div className="col-md-6"><CuponDescuento /></div>
-              <div className="col-md-6"><SelectorPropina /></div>
-            </div>
+            {items.length > 0 && (
+              <div className="row mt-3">
+                <div className="col-md-6"><CuponDescuento /></div>
+                <div className="col-md-6"><SelectorPropina /></div>
+              </div>
+            )}
           </div>
         </main>
         {modalPersonalizacion}
@@ -466,7 +469,7 @@ function Carrito() {
               Revisa las cantidades antes de confirmar tu pedido
             </small>
           </div>
-          <button
+          <button type="button"
             className="btn d-flex align-items-center"
             style={{ ...btnGhost, minHeight: '44px' }}
             onClick={irAlMenu}
@@ -486,6 +489,7 @@ function Carrito() {
                     <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
                       {item.producto.imagen ? (
                         <img
+                          loading="lazy" decoding="async"
                           src={item.producto.imagen}
                           alt={item.producto.nombre}
                           style={{
@@ -506,8 +510,8 @@ function Carrito() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{
                           fontWeight: 600, color: colores.texto,
-                          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-                        }}>
+                          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden'
+                        }} title={item.producto.nombre}>
                           {item.producto.nombre}
                         </div>
                         {item.opciones.length > 0 && (
@@ -668,7 +672,7 @@ function Carrito() {
                         <strong className="tnum" style={{ color: colores.primarioTexto, fontSize: '16px', ...cifrasTabulares }}>
                           {formatoPrecio(totalLinea)}
                         </strong>
-                        <small style={{ display: 'block', color: colores.textoSuave, fontSize: '11px' }}>
+                        <small style={{ display: 'block', color: colores.textoSuave, fontSize: '12px' }}>
                           subtotal
                         </small>
                       </div>
@@ -678,11 +682,11 @@ function Carrito() {
               })}
 
               <div>
-                <button
+                <button type="button"
                   className="btn btn-md"
                   style={{ ...btnGhost, minHeight: '44px', color: colores.error }}
-                  onClick={() => {
-                    if (window.confirm('¿Vaciar el carrito? Se eliminarán todos los productos.')) {
+                  onClick={async () => {
+                    if (await confirmar({ titulo: '¿Vaciar el carrito?', mensaje: 'Se eliminarán todos los productos.', confirmar: 'Vaciar', peligro: true })) {
                       vaciarCarrito()
                     }
                   }}
@@ -756,8 +760,8 @@ function Carrito() {
                     {formatoPrecio(total)}
                   </strong>
                 </div>
-                <button
-                  className="btn w-100 mt-3"
+                <button type="button"
+                  className="btn w-100 mt-3 d-none d-lg-block"
                   style={{ ...btnPrimario, minHeight: '50px' }}
                   onClick={() => navigate('/pedido')}
                 >
@@ -767,6 +771,17 @@ function Carrito() {
             </div>
           </div>
         </div>
+      </div>
+      {/* Móvil: total y acción siempre a mano, sin recorrer cupón, propina y sugerencias. */}
+      <div className="d-lg-none" style={{ height: '88px' }} aria-hidden="true" />
+      <div className="d-lg-none nx-barra-pedido">
+        <div className="tnum" style={{ lineHeight: 1.15, ...cifrasTabulares }}>
+          <small style={{ color: colores.textoSuave, display: 'block' }}>Total</small>
+          <strong style={{ color: colores.primarioTexto, fontSize: '20px' }}>{formatoPrecio(total)}</strong>
+        </div>
+        <button type="button" className="btn flex-grow-1" style={{ ...btnPrimario, minHeight: '48px' }} onClick={() => navigate('/pedido')}>
+          Continuar con el pedido
+        </button>
       </div>
       </main>
       {modalPersonalizacion}

@@ -81,7 +81,7 @@ export const btnPrimario = {
   borderRadius: radios.sm,
   fontWeight: 600,
   minHeight: '48px',
-  transition: 'background-color 0.15s ease, box-shadow 0.15s ease'
+  transition: 'background-color 150ms ease, box-shadow 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1)'
 }
 
 /** Botón secundario / fantasma. */
@@ -92,7 +92,7 @@ export const btnGhost = {
   borderRadius: radios.sm,
   fontWeight: 600,
   minHeight: '44px',
-  transition: 'background-color 0.15s ease, border-color 0.15s ease'
+  transition: 'background-color 150ms ease, border-color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1)'
 }
 
 /** Botón mint (agregar sugerencias / acciones suaves). */
@@ -138,7 +138,7 @@ export function estiloBadge(fondo, texto) {
     borderRadius: radios.full,
     backgroundColor: fondo,
     color: texto,
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 600,
     letterSpacing: '0.01em',
     textTransform: 'uppercase',

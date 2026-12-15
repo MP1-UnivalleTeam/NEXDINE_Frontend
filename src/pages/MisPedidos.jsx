@@ -10,6 +10,7 @@ import { listarMisPedidos, cancelarPedido } from '../services/pedidos.js'
 import { infoEstado, etiquetaTipoServicio, contarProductos } from '../utils/pedidos.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { colores, tarjeta, btnGhost, estiloBadge, cifrasTabulares } from '../styles/tokens.js'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const FILTROS = [
   { id: 'TODOS', etiqueta: 'Todos', filtro: () => true },
@@ -60,9 +61,7 @@ function MisPedidos() {
 
   if (!currentUser) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -104,9 +103,7 @@ function MisPedidos() {
         )}
 
         {cargando ? (
-          <div role="status" style={{ ...tarjeta, padding: '48px', textAlign: 'center' }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando…" />
         ) : visibles.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
             <FiClock style={{ fontSize: '2rem', color: colores.textoSuaveClaro }} className="mb-2" />

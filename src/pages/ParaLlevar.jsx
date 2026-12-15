@@ -19,6 +19,7 @@ import { normalizarEstadoPago } from '../utils/pagos.js'
 import {
   colores, tarjeta, radios, btnGhost, estiloBadge, input
 } from '../styles/tokens.js'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const ROLES_PERSONAL = ['MESERO', 'COCINERO', 'ADMINISTRADOR', 'SUPERADMIN']
 
@@ -161,7 +162,7 @@ function ParaLlevar() {
     return pedidosFiltrados
   }, [pedidosFiltrados, tab])
 
-  if (!currentUser) return null
+  if (!currentUser) return <PantallaCarga />
 
   return (
     <div className="nexdine-shell" style={{ display: 'flex', minHeight: '100vh', overflowX: 'hidden', backgroundColor: colores.fondo }}>
@@ -191,7 +192,7 @@ function ParaLlevar() {
                 <span style={{
                   marginLeft: '7px', minWidth: '20px', height: '20px', padding: '0 6px',
                   borderRadius: radios.full, backgroundColor: colores.primario, color: 'white',
-                  fontSize: '11px', fontWeight: 700, display: 'inline-flex',
+                  fontSize: '12px', fontWeight: 700, display: 'inline-flex',
                   alignItems: 'center', justifyContent: 'center'
                 }}>
                   {notificaciones.length}
@@ -304,7 +305,7 @@ function ParaLlevar() {
                   fontWeight: 600, fontSize: '12.5px', cursor: 'pointer'
                 }}
               >
-                {opcion.etiqueta} ({pedidosPorTab.length === pedidosFiltrados.length && tab === 'todos' ? pedidosPorTab.length : pedidosPorTab.filter(p => tab === 'pendientes' ? normalizarEstadoPago(p.pagoEstado) === 'PENDIENTE' : true).length})
+                {opcion.etiqueta} ({opcion.id === 'pendientes' ? pedidosFiltrados.filter(p => normalizarEstadoPago(p.pagoEstado) === 'PENDIENTE').length : pedidosFiltrados.length})
               </button>
             ))}
           </div>
@@ -352,10 +353,7 @@ function ParaLlevar() {
         </div>
 
         {cargando && pedidosPorTab.length === 0 ? (
-          <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-            <div style={{ marginTop: '10px', fontSize: '13px' }}>Cargando pedidos…</div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando pedidos…" />
         ) : pedidosPorTab.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
             <FiInbox style={{ fontSize: '2rem', color: colores.textoSuaveClaro }} />

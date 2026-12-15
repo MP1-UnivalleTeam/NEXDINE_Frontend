@@ -13,6 +13,8 @@ import { generarComprobanteReembolso } from '../utils/comprobanteReembolso.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { nombreArchivoSeguro } from '../utils/exportar.js'
 import { colores, radios, sombras, tarjeta, btnPrimario, btnGhost, input, estiloBadge, cifrasTabulares } from '../styles/tokens.js'
+import { confirmar, pedirTexto } from '../components/DialogoGlobal.jsx'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const etiqueta = { display: 'block', fontSize: '12.5px', fontWeight: 600, color: colores.texto, marginBottom: '5px' }
@@ -199,7 +201,7 @@ function Reembolsos() {
   const enviarCorreo = async (r) => {
     let correo = r.correo
     if (!correo || !CORREO_VALIDO.test(correo)) {
-      correo = window.prompt('Correo del cliente para enviar el comprobante:', '') || ''
+      correo = (await pedirTexto({ titulo: 'Enviar comprobante', etiqueta: 'Correo del cliente', entrada: 'email', placeholder: 'cliente@correo.com', confirmar: 'Enviar' })) || ''
       if (!CORREO_VALIDO.test(correo.trim())) {
         if (correo) avisar('error', 'El correo no es válido.')
         return
@@ -228,9 +230,9 @@ function Reembolsos() {
   const cambiarEstado = async (r, estado) => {
     let referencia = ''
     if (estado === 'COMPLETADO') {
-      referencia = window.prompt('Referencia de la transferencia o del reembolso (opcional):', r.referenciaExterna || '') ?? null
+      referencia = await pedirTexto({ titulo: 'Completar reembolso', etiqueta: 'Referencia de la transferencia (opcional)', valor: r.referenciaExterna || '', confirmar: 'Completar' })
       if (referencia === null) return
-    } else if (!window.confirm('¿Marcar este reembolso como rechazado?')) {
+    } else if (!await confirmar({ titulo: '¿Marcar como rechazado?', mensaje: 'El reembolso quedará rechazado.', confirmar: 'Rechazar', peligro: true })) {
       return
     }
     setProcesando(`estado-${r.id}`)
@@ -252,9 +254,7 @@ function Reembolsos() {
 
   if (!currentUser) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -300,9 +300,7 @@ function Reembolsos() {
         </div>
 
         {cargando ? (
-          <div role="status" style={{ ...tarjeta, padding: '48px', textAlign: 'center' }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando…" />
         ) : pestana === 'PENDIENTES' ? (
           pendientes.length === 0 ? (
             <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
@@ -348,7 +346,7 @@ function Reembolsos() {
                       <span style={estiloBadge(estado.fondo, estado.color)}>{estado.texto}</span>
                     </div>
                     <small style={{ color: colores.textoSuave, display: 'block' }}>
-                      {r.metodo === 'NEQUI' ? 'Transferencia' : 'Tarjeta'} · {new Date(r.fechaCreacion).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}
+                      {({ NEQUI: 'Transferencia', TARJETA: 'Tarjeta', EFECTIVO: 'Efectivo' })[r.metodo] || 'Otro'} · {new Date(r.fechaCreacion).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}
                       {r.referenciaExterna ? ` · Ref. ${r.referenciaExterna}` : ''}
                     </small>
                     {r.fechaEnvioCorreo && <small style={{ color: colores.exitoTexto }}>Comprobante enviado a {r.correo}</small>}

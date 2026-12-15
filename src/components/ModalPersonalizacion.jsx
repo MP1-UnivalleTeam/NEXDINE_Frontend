@@ -102,7 +102,7 @@ function ModalPersonalizacion({ producto, onAgregar, onCerrar }) {
   return (
     <>
       <div onClick={onCerrar} style={backdrop} />
-      <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1">
+      <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
         <div className="modal-dialog modal-md">
           <div className="modal-content">
             <div className="modal-header" style={{ backgroundColor: colores.primario, color: 'white' }}>

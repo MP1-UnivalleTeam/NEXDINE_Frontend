@@ -3,6 +3,8 @@ import { API_URL } from '../services/api.js'
 import { listarPedidosActivos } from '../services/pedidos.js'
 
 const INTERVALO_RESPALDO_MS = 15000
+// Con el tiempo real conectado el sondeo solo es un respaldo lento.
+const INTERVALO_CON_TIEMPO_REAL_MS = 60000
 
 export function usePedidosActivos({ activo = true } = {}) {
   const [pedidos, setPedidos] = useState([])
@@ -66,9 +68,17 @@ export function usePedidosActivos({ activo = true } = {}) {
     if (!activo) return undefined
 
     cargar()
-    const intervalo = setInterval(() => cargar({ silencioso: true }), INTERVALO_RESPALDO_MS)
-    return () => clearInterval(intervalo)
-  }, [activo, cargar])
+    // Pestaña oculta: no se consulta; al volver se actualiza al instante.
+    const alVolver = () => { if (!document.hidden) cargar({ silencioso: true }) }
+    document.addEventListener('visibilitychange', alVolver)
+    const intervalo = setInterval(() => {
+      if (!document.hidden) cargar({ silencioso: true })
+    }, enTiempoReal ? INTERVALO_CON_TIEMPO_REAL_MS : INTERVALO_RESPALDO_MS)
+    return () => {
+      clearInterval(intervalo)
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [activo, cargar, enTiempoReal])
 
   return {
     pedidos,

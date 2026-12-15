@@ -75,7 +75,7 @@ function TarjetaPedido({
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px' }}>
-          <span style={estiloBadge(estado.fondo, estado.texto)} aria-live="polite">
+          <span style={estiloBadge(estado.fondo, estado.texto)} >
             {estado.valor === 'EN_PREPARACION' || estado.valor === 'PENDIENTE'
               ? <FiClock size={12} />
               : estado.valor === 'CANCELADO'
@@ -98,12 +98,12 @@ function TarjetaPedido({
         )}
         {pedido.telefono && pedido.telefono !== 'N/A' && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            <FiPhone size={13} /> {pedido.telefono}
+            <FiPhone size={13} aria-hidden="true" /> <a href={`tel:${pedido.telefono}`} style={{ color: 'inherit' }}>{pedido.telefono}</a>
           </span>
         )}
         {pedido.tipoServicio === 'DOMICILIO' && pedido.direccion && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
-            <FiMapPin size={13} /> {pedido.direccion}
+            <FiMapPin size={13} aria-hidden="true" /> <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pedido.direccion)}`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{pedido.direccion}</a>
           </span>
         )}
       </div>
@@ -117,7 +117,7 @@ function TarjetaPedido({
       }}>
         <div style={{
           display: 'flex', justifyContent: 'space-between',
-          fontSize: '11px', fontWeight: 700, color: colores.textoSuave,
+          fontSize: '12px', fontWeight: 700, color: colores.textoSuave,
           textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px'
         }}>
           <span>Productos</span>
@@ -150,6 +150,17 @@ function TarjetaPedido({
       </div>
 
       <div className="tnum" style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px', ...cifrasTabulares }}>
+        <div style={{
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          borderTop: `1px solid ${colores.borde}`, paddingTop: '7px'
+        }}>
+          <strong style={{ color: colores.texto }}>Total</strong>
+          <strong style={{ color: colores.primarioTexto, fontSize: '17px' }}>{formatearDinero(pedido.total)}</strong>
+        </div>
+        {/* El desglose solo cuando se necesita: en la lista basta el total. */}
+        <details>
+          <summary style={{ cursor: 'pointer', color: colores.textoSuave, minHeight: '28px', display: 'flex', alignItems: 'center' }}>Ver desglose</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '4px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span style={{ color: colores.textoSuave }}>Subtotal</span>
           <span style={{ color: colores.texto }}>{formatearDinero(pedido.subtotal)}</span>
@@ -170,13 +181,8 @@ function TarjetaPedido({
             <span>-{formatearDinero(pedido.descuento)}</span>
           </div>
         )}
-        <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          borderTop: `1px solid ${colores.borde}`, paddingTop: '7px', marginTop: '3px'
-        }}>
-          <strong style={{ color: colores.texto }}>Total</strong>
-          <strong style={{ color: colores.primarioTexto, fontSize: '17px' }}>{formatearDinero(pedido.total)}</strong>
-        </div>
+          </div>
+        </details>
       </div>
 
       {onGestionarPago && !cancelado && (
@@ -254,8 +260,8 @@ function TarjetaPedido({
           pagado={pagado || String(pedido.pagoEstado).toUpperCase() === 'PARCIAL'}
           onCerrar={() => setModalCancelar(false)}
           onConfirmar={async (motivo) => {
-            setModalCancelar(false)
             await onCambiarEstado(pedido, 'CANCELADO', motivo)
+            setModalCancelar(false)
           }}
         />
       )}
