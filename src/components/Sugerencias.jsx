@@ -66,7 +66,7 @@ function Sugerencias({ productoActual, onAgregar, excluir = [] }) {
   if (loading) {
     return (
       <div className="text-center py-3">
-        <div className="spinner-border spinner-border-sm" style={{ color: colores.primario }}></div>
+        <div className="spinner-border spinner-border-sm" style={{ color: colores.primarioTexto }}></div>
         <small className="text-muted d-block mt-1">Cargando sugerencias...</small>
       </div>
     )
@@ -92,7 +92,7 @@ function Sugerencias({ productoActual, onAgregar, excluir = [] }) {
 
   return (
     <div className="mt-4">
-      <h5 className="mb-3" style={{ color: colores.primario }}>
+      <h5 className="mb-3" style={{ color: colores.primarioTexto }}>
         <i className="fa-solid fa-lightbulb me-2"></i>También te puede gustar
       </h5>
       <div className="row g-2">

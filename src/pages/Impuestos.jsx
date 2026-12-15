@@ -5,6 +5,7 @@ import {
 } from 'react-icons/fi'
 import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
+import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import {
   actualizarConfiguracionImpuesto,
   cambiarEstadoImpuesto,
@@ -180,7 +181,7 @@ function Impuestos() {
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -200,6 +201,7 @@ function Impuestos() {
           flexWrap: 'wrap', gap: '12px', marginBottom: '24px'
         }}>
           <div>
+            <UbicacionActual />
             <h2 style={{ margin: 0, fontWeight: 700, color: colores.texto }}>
               <FiPercent style={{ marginRight: '8px' }} />
               Impuestos
@@ -218,11 +220,6 @@ function Impuestos() {
             >
               <FiRefreshCw style={{ marginRight: '6px' }} /> Actualizar
             </button>
-            <span className="text-muted d-none d-md-inline">Hola, <strong>{currentUser.nombre}</strong></span>
-            <img
-              src={`https://ui-avatars.com/api/?name=${currentUser.nombre}&background=11362E&color=fff`}
-              className="rounded-circle" width="40" height="40" alt="Avatar"
-            />
           </div>
         </div>
 
@@ -281,7 +278,7 @@ function Impuestos() {
                   marginTop: '18px', padding: '20px', borderRadius: radios.md,
                   backgroundColor: colores.superficie, textAlign: 'center'
                 }}>
-                  <div style={{ fontSize: '3rem', fontWeight: 700, color: colores.primario, lineHeight: 1 }}>
+                  <div style={{ fontSize: '3rem', fontWeight: 700, color: colores.primarioTexto, lineHeight: 1 }}>
                     {formatearPorcentaje(tasaVigente)}%
                   </div>
                   <small style={{ color: colores.textoSuave, display: 'block', marginTop: '8px' }}>
@@ -381,7 +378,7 @@ function Impuestos() {
                 </div>
 
                 <div style={{
-                  backgroundColor: colores.mint, color: colores.primario,
+                  backgroundColor: colores.mint, color: colores.primarioTexto,
                   borderRadius: radios.sm, padding: '11px 13px', fontSize: '12.5px',
                   display: 'flex', gap: '8px', lineHeight: 1.45
                 }}>

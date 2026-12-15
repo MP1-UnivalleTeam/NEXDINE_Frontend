@@ -273,7 +273,7 @@ function GestionCupones({ onClose }) {
           <div className="d-flex align-items-center gap-2">
             <FiTag color={colores.primario} size={20} />
             <div>
-              <h2 id="gestion-cupones-titulo" style={{ margin: 0, fontSize: '19px', color: colores.primario }}>
+              <h2 id="gestion-cupones-titulo" style={{ margin: 0, fontSize: '19px', color: colores.primarioTexto }}>
                 Gestión de cupones
               </h2>
               <small style={{ color: colores.textoSuave }}>Los cambios se guardan automáticamente.</small>

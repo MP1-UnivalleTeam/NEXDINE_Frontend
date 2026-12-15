@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../services/api.js'
 import { obtenerMensajeError } from '../services/mensajes.js'
+import { rutaInicio } from '../config/navegacion.js'
 import { colores, sombras, radios, btnPrimario } from '../styles/tokens.js'
 
 function Login() {
@@ -12,12 +13,6 @@ function Login() {
   const [verificandoSesion, setVerificandoSesion] = useState(true)
   const navigate = useNavigate()
 
-  const rutaInicio = (rol) => {
-    if (rol === 'CLIENTE') return '/favoritos'
-    if (rol === 'MESERO') return '/mesas'
-    if (rol === 'COCINERO') return '/pedidos'
-    return '/dashboard'
-  }
 
   useEffect(() => {
     let cancelado = false
@@ -70,7 +65,7 @@ function Login() {
         minHeight: '100vh', backgroundColor: colores.fondo,
         display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '12px'
       }}>
-        <div className="spinner-border" style={{ color: colores.primario }} role="status"></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }} role="status"></div>
         <small style={{ color: colores.textoSuave }}>Verificando sesión...</small>
       </div>
     )
@@ -96,9 +91,9 @@ function Login() {
         background: colores.tarjeta
       }}>
         <div className="text-center mb-4">
-          <i className="fa-solid fa-utensils fa-2x" style={{ color: colores.primario }}></i>
+          <i className="fa-solid fa-utensils fa-2x" style={{ color: colores.primarioTexto }}></i>
           <h3 className="mt-2" style={{
-            color: colores.primario,
+            color: colores.primarioTexto,
             fontWeight: 'bold',
             letterSpacing: '2px'
           }}>NEXDINE</h3>

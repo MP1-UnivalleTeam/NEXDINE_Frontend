@@ -118,7 +118,7 @@ function ModalPersonalizacion({ producto, onAgregar, onCerrar }) {
 
               {loading ? (
                 <div className="text-center py-4">
-                  <div className="spinner-border spinner-border-sm" style={{ color: colores.primario }}></div>
+                  <div className="spinner-border spinner-border-sm" style={{ color: colores.primarioTexto }}></div>
                   <p className="text-muted small mt-2">Cargando opciones...</p>
                 </div>
               ) : error ? (
@@ -197,7 +197,7 @@ function ModalPersonalizacion({ producto, onAgregar, onCerrar }) {
                 </div>
                 <div className="text-end">
                   <small className="text-muted d-block">Total</small>
-                  <strong style={{ color: colores.primario, fontSize: '1.1rem' }}>
+                  <strong style={{ color: colores.primarioTexto, fontSize: '1.1rem' }}>
                     {formatearDinero(precioTotal)}
                   </strong>
                 </div>

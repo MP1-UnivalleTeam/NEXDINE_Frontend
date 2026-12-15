@@ -5,6 +5,7 @@ import {
 } from 'react-icons/fi'
 import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
+import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import ModalPersonalizacion from '../components/ModalPersonalizacion.jsx'
 import { listarFavoritos, eliminarFavorito } from '../services/favoritos.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
@@ -104,7 +105,7 @@ function Favoritos() {
   if (cargando) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -121,6 +122,7 @@ function Favoritos() {
           flexWrap: 'wrap', gap: '12px', marginBottom: '20px'
         }}>
           <div>
+            <UbicacionActual />
             <h2 style={{ margin: 0, fontWeight: 700, color: colores.texto }}>
               Mis favoritos
               <span style={{ ...estiloBadge(colores.mint, colores.secundario), marginLeft: '10px', verticalAlign: 'middle' }}>
@@ -232,7 +234,7 @@ function Favoritos() {
                         {producto.descripcion || ''}
                       </p>
                       <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                        <strong className="tnum" style={{ color: colores.primario, fontSize: '17px', ...cifrasTabulares }}>
+                        <strong className="tnum" style={{ color: colores.primarioTexto, fontSize: '17px', ...cifrasTabulares }}>
                           {formatearDinero(producto.precio)}
                         </strong>
                         <button

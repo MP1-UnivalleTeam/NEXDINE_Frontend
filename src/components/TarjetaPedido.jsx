@@ -1,4 +1,7 @@
-import { FiCheckCircle, FiClock, FiCreditCard, FiXCircle, FiUser, FiPhone, FiMapPin, FiHash } from 'react-icons/fi'
+import { useState } from 'react'
+import { FiCheckCircle, FiClock, FiCreditCard, FiXCircle, FiUser, FiPhone, FiMapPin, FiHash, FiFileText } from 'react-icons/fi'
+import ModalFactura from './ModalFactura.jsx'
+import ModalCancelarPedido from './ModalCancelarPedido.jsx'
 import { colores, tarjeta, radios, btnPrimario, btnGhost, estiloBadge, cifrasTabulares } from '../styles/tokens.js'
 import { formatearDinero } from '../utils/dinero.js'
 import EstadoPagoBadge from './EstadoPagoBadge.jsx'
@@ -21,8 +24,11 @@ function TarjetaPedido({
   permitirAcciones = false,
   permitirCancelar = true,
   siguientePersonalizado,
-  compacto = false
+  compacto = false,
+  permitirFactura
 }) {
+  const [modalFactura, setModalFactura] = useState(false)
+  const [modalCancelar, setModalCancelar] = useState(false)
   if (!pedido) return null
 
   const estado = infoEstado(pedido.estado)
@@ -34,11 +40,17 @@ function TarjetaPedido({
   const cancelado = normalizarEstado(pedido.estado) === 'CANCELADO'
   const pagado = estaPagado(pedido.pagoEstado)
   const totalProductos = contarProductos(pedido)
+  const estadoClave = normalizarEstado(pedido.estado)
+  // La factura se habilita cuando el pedido está listo (o ya entregado).
+  const puedeFacturar = (permitirFactura ?? permitirAcciones)
+    && (estadoClave === 'LISTO' || estadoClave === 'ENTREGADO')
+  // RF009: solo se cancela antes de pasar a preparación.
+  const cancelable = pedido.cancelable ?? (estadoClave === 'PENDIENTE' || estadoClave === 'CONFIRMADO')
 
   const cambiar = (nuevoEstado) => {
     if (actualizando || !onCambiarEstado) return
-    if (nuevoEstado === 'CANCELADO'
-      && !window.confirm('¿Cancelar este pedido? Esta acción no se puede deshacer.')) {
+    if (nuevoEstado === 'CANCELADO') {
+      setModalCancelar(true)
       return
     }
     onCambiarEstado(pedido, nuevoEstado)
@@ -163,7 +175,7 @@ function TarjetaPedido({
           borderTop: `1px solid ${colores.borde}`, paddingTop: '7px', marginTop: '3px'
         }}>
           <strong style={{ color: colores.texto }}>Total</strong>
-          <strong style={{ color: colores.primario, fontSize: '17px' }}>{formatearDinero(pedido.total)}</strong>
+          <strong style={{ color: colores.primarioTexto, fontSize: '17px' }}>{formatearDinero(pedido.total)}</strong>
         </div>
       </div>
 
@@ -179,7 +191,28 @@ function TarjetaPedido({
         </button>
       )}
 
-      {permitirAcciones && !finalizado && (siguiente || permitirCancelar) && (
+      {puedeFacturar && (
+        <button
+          type="button"
+          className="btn w-100"
+          onClick={() => setModalFactura(true)}
+          style={{
+            ...btnGhost, minHeight: '40px', fontSize: '13px', marginTop: '12px',
+            color: colores.primarioTexto, borderColor: colores.primario
+          }}
+        >
+          <FiFileText style={{ marginRight: '6px' }} />
+          Generar factura
+        </button>
+      )}
+
+      {cancelado && pedido.motivoCancelacion && (
+        <small style={{ color: colores.errorTexto, display: 'block', marginTop: '10px' }}>
+          Motivo de anulación: {pedido.motivoCancelacion}
+        </small>
+      )}
+
+      {permitirAcciones && !finalizado && (siguiente || (permitirCancelar && cancelable)) && (
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
           {siguiente && (
             <button
@@ -193,7 +226,7 @@ function TarjetaPedido({
               {actualizando ? 'Actualizando…' : `Pasar a ${infoEstado(siguiente).etiqueta.toLowerCase()}`}
             </button>
           )}
-          {permitirCancelar && (
+          {permitirCancelar && cancelable && (
             <button
               type="button"
               className="btn"
@@ -211,6 +244,20 @@ function TarjetaPedido({
         <small role="status" style={{ color: colores.textoSuave, marginTop: '8px' }}>
           Guardando el nuevo estado…
         </small>
+      )}
+      {modalFactura && (
+        <ModalFactura pedido={pedido} onCerrar={() => setModalFactura(false)} />
+      )}
+      {modalCancelar && (
+        <ModalCancelarPedido
+          pedido={pedido}
+          pagado={pagado || String(pedido.pagoEstado).toUpperCase() === 'PARCIAL'}
+          onCerrar={() => setModalCancelar(false)}
+          onConfirmar={async (motivo) => {
+            setModalCancelar(false)
+            await onCambiarEstado(pedido, 'CANCELADO', motivo)
+          }}
+        />
       )}
     </article>
   )

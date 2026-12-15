@@ -27,7 +27,7 @@ function SelectorTipoServicio({ seleccionado, onConfirmar, error }) {
     >
       <div className="card-body">
         <h5 className="mb-3">
-          <i className="fa-solid fa-concierge-bell me-2" style={{ color: colores.primario }}></i>
+          <i className="fa-solid fa-concierge-bell me-2" style={{ color: colores.primarioTexto }}></i>
           Tipo de servicio
         </h5>
 

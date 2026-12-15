@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { FiPlus, FiEdit2, FiX, FiTrash2, FiCamera, FiUploadCloud, FiCheckCircle, FiXCircle, FiAlertTriangle } from 'react-icons/fi'
 import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
+import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import CargadorImagen from '../components/CargadorImagen.jsx'
 import GestionCupones from '../components/GestionCupones.jsx'
 import MoneyInput from '../components/MoneyInput.jsx'
@@ -573,7 +574,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -583,15 +584,16 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
   const esAdmin = !esSuperadmin()
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', overflowX: 'hidden', backgroundColor: colores.fondo }}>
+    <div className="nexdine-shell" style={{ display: 'flex', minHeight: '100vh', overflowX: 'hidden', backgroundColor: colores.fondo }}>
       {/* Sidebar compartido */}
       <Sidebar currentUser={currentUser} rutaActual="/productos" onLogout={handleLogout} />
 
       {/* Main Content */}
-      <div style={{ marginLeft: '260px', flex: 1, padding: '30px', minWidth: 0 }}>
+      <div className="nexdine-main" style={{ marginLeft: '260px', flex: 1, padding: '30px', minWidth: 0 }}>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
           <div>
+            <UbicacionActual />
             <h2 style={{ margin: 0, fontWeight: 700, color: colores.texto }}>Productos</h2>
             <small style={{ color: colores.textoSuave }}>
               Catálogo global del restaurante y disponibilidad por sucursal
@@ -610,14 +612,6 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                 Sucursal: {miSucursal.nombre}
               </span>
             )}
-            <span className="text-muted">Hola, <strong>{currentUser.nombre}</strong></span>
-            <img
-              src={`https://ui-avatars.com/api/?name=${currentUser.nombre}&background=11362E&color=fff`}
-              className="rounded-circle"
-              width="40"
-              height="40"
-              alt="Avatar"
-            />
           </div>
         </div>
 
@@ -885,12 +879,12 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                             <>
                               <div style={{
                                 width: '40px', height: '40px', borderRadius: '50%',
-                                backgroundColor: colores.mint, color: colores.primario,
+                                backgroundColor: colores.mint, color: colores.primarioTexto,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center'
                               }}>
                                 <FiCamera size={18} />
                               </div>
-                              <span style={{ fontSize: '12px', fontWeight: 600, color: colores.primario }}>+ Foto</span>
+                              <span style={{ fontSize: '12px', fontWeight: 600, color: colores.primarioTexto }}>+ Foto</span>
                             </>
                           )}
                         </button>

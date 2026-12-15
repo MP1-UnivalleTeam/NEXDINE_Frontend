@@ -1,3 +1,4 @@
+import { colores } from '../styles/tokens.js'
 const formatearInputMoneda = (valor) => {
   const sinFormato = String(valor ?? '').replace(/[^\d]/g, '')
   if (!sinFormato) return ''
@@ -31,7 +32,7 @@ export default function MoneyInput({ value, onChange, name, placeholder = '', st
           transform: 'translateY(-50%)',
           pointerEvents: 'none',
           fontWeight: 600,
-          color: '#4b5563'
+          color: colores.textoSuave
         }}
       >
         $ 
