@@ -1,4 +1,3 @@
-import { FiCheckCircle } from 'react-icons/fi'
 import { colores, tarjeta } from '../styles/tokens.js'
 
 /**
@@ -22,7 +21,7 @@ const OPCIONES = [
 function SelectorTipoServicio({ seleccionado, onConfirmar, error }) {
   return (
     <div
-      className="card mb-4"
+      className="card mb-3"
       style={tarjeta}
     >
       <div className="card-body">
@@ -33,9 +32,9 @@ function SelectorTipoServicio({ seleccionado, onConfirmar, error }) {
 
         <div className="row g-2">
           {OPCIONES.map((opcion) => (
-            <div className="col-md-6" key={opcion.valor}>
+            <div className="col-6" key={opcion.valor}>
               <label
-                className="d-flex align-items-center gap-2 p-3 border rounded"
+                className="d-flex align-items-center gap-2 p-2 p-sm-3 border rounded"
                 style={{
                   cursor: 'pointer',
                   borderColor: seleccionado === opcion.valor ? colores.primario : colores.borde,
@@ -60,25 +59,13 @@ function SelectorTipoServicio({ seleccionado, onConfirmar, error }) {
           ))}
         </div>
 
-        {seleccionado && !error && (
-          <div className="alert alert-success d-flex align-items-center py-2 small mt-3 mb-0" role="alert">
-            <FiCheckCircle style={{ marginRight: '6px' }} />
-            <div>
-              Servicio seleccionado:{' '}
-              <strong>
-                {OPCIONES.find((o) => o.valor === seleccionado)?.etiqueta}
-              </strong>
-            </div>
-          </div>
-        )}
-
         {error && (
           <div className="alert alert-danger py-2 small mt-3 mb-0" role="alert">
             {error}
           </div>
         )}
 
-        <small className="text-muted d-block mt-2">
+        <small style={{ color: colores.textoSuave }} className="d-block mt-2">
           Esta selección se usará al realizar su pedido.
         </small>
       </div>

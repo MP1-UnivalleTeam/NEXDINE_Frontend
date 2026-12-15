@@ -1,4 +1,4 @@
-import { tarjeta } from '../styles/tokens.js'
+import { colores, tarjeta } from '../styles/tokens.js'
 
 function SelectorSucursal({ sucursales = [], seleccionada = null, onSeleccionar }) {
   if (!sucursales.length) return null
@@ -9,11 +9,12 @@ function SelectorSucursal({ sucursales = [], seleccionada = null, onSeleccionar 
   }
 
   return (
-    <div className="card mb-3" style={tarjeta}>
+    <div id="selector-sucursal" className="card mb-3" style={tarjeta}>
       <div className="card-body">
-        <label className="form-label small fw-semibold mb-2">Sucursal</label>
+        <label htmlFor="menu-sucursal" className="form-label small fw-semibold mb-2">Sucursal</label>
         <select
-          className="form-select form-select-sm"
+          id="menu-sucursal"
+          className="form-select"
           value={seleccionada?.id || ''}
           onChange={handleChange}
         >
@@ -24,13 +25,6 @@ function SelectorSucursal({ sucursales = [], seleccionada = null, onSeleccionar 
             </option>
           ))}
         </select>
-        {seleccionada && (
-          <small className="text-muted d-block mt-2">
-            <i className="fa-solid fa-location-dot me-1"></i>
-            {seleccionada.nombre}
-            {seleccionada.direccion ? ` · ${seleccionada.direccion}` : ''}
-          </small>
-        )}
       </div>
     </div>
   )

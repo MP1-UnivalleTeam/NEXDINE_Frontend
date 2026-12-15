@@ -492,7 +492,8 @@ function Menu() {
   // configurados; si no, el producto se agrega directamente al carrito.
   const manejarClickProducto = (item) => {
     if (requiereSeleccionSucursal) {
-      setErrorSucursalMenu('Selecciona una sucursal para consultar la disponibilidad de sus productos.')
+      setErrorSucursalMenu('Elige una sucursal para poder agregar productos al pedido.')
+      document.getElementById('selector-sucursal')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
     if (!item?.disponible) return
@@ -725,7 +726,7 @@ function Menu() {
               color: colores.advertenciaTexto, backgroundColor: colores.advertenciaFondo,
               fontSize: '13px'
             }}>
-              {errorSucursalMenu || 'Selecciona una sucursal para ver los productos disponibles y agregarlos al pedido.'}
+              {errorSucursalMenu || 'Elige una sucursal para poder agregar productos al pedido.'}
             </div>
           )}
 
@@ -811,7 +812,7 @@ function Menu() {
                 </div>
                 <div className="row g-3">
                   {categoria.productos.map(item => (
-                    <div key={item.id} className="col-12 col-sm-6 col-lg-4">
+                    <div key={item.id} className="col-6 col-lg-4">
                       <div
                         style={{
                           ...tarjeta,
@@ -833,7 +834,7 @@ function Menu() {
                         }}
                       >
                         {/* Imagen 16:10 */}
-                        <div style={{ position: 'relative', aspectRatio: '16 / 10', overflow: 'hidden', backgroundColor: colores.superficie }}>
+                        <div style={{ position: 'relative', aspectRatio: item.imagen ? '16 / 10' : '16 / 6', overflow: 'hidden', backgroundColor: colores.superficie }}>
                           {item.imagen ? (
                             <img
                               src={item.imagen}
@@ -917,9 +918,10 @@ function Menu() {
                                 type="button"
                                 className="btn w-100"
                                 onClick={(e) => { e.stopPropagation(); manejarClickProducto(item) }}
-                                disabled={requiereSeleccionSucursal}
+                                aria-disabled={requiereSeleccionSucursal}
                                 style={{
                                   ...btnPrimario,
+                                  ...(requiereSeleccionSucursal ? { opacity: 0.55 } : {}),
                                   minHeight: '44px',
                                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
                                 }}
