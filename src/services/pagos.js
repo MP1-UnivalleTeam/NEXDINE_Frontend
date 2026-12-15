@@ -19,8 +19,11 @@ export async function registrarMontoEfectivo(pedidoId, montoRecibido) {
   return response.data
 }
 
-export async function confirmarPago(pedidoId) {
-  const response = await api.post(`/api/pedidos/${pedidoId}/pago/confirmar`)
+export async function confirmarPago(pedidoId, cuentaOrigen) {
+  // Transferencia: celular Nequi de origen, al que se devolvería un reembolso.
+  const response = await api.post(`/api/pedidos/${pedidoId}/pago/confirmar`, null, {
+    params: cuentaOrigen ? { cuentaOrigen } : undefined
+  })
   return response.data
 }
 

@@ -25,7 +25,8 @@ const ESTADOS = {
 function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
   const [datos, setDatos] = useState({
     metodo: pendiente.pagoMetodo === 'TARJETA' ? 'TARJETA' : 'NEQUI',
-    destino: '',
+    // RF032: por defecto se devuelve a la cuenta desde la que transfirió el cliente.
+    destino: pendiente.pagoMetodo === 'TARJETA' ? '' : (pendiente.cuentaOrigen || ''),
     monto: String(Math.round(Number(pendiente.pendiente) || 0)),
     correo: pendiente.correo || '',
     motivo: pendiente.motivoCancelacion || ''
@@ -94,6 +95,13 @@ function ModalRegistrar({ pendiente, onCerrar, onRegistrado }) {
                 <div className="col-12 col-md-6">
                   <label style={etiqueta} htmlFor="re-destino">{datos.metodo === 'NEQUI' ? 'Celular Nequi *' : 'Últimos 4 dígitos (opcional)'}</label>
                   <input id="re-destino" inputMode="numeric" value={datos.destino} maxLength={datos.metodo === 'NEQUI' ? 13 : 4} onChange={cambiar('destino')} style={{ ...input, width: '100%', padding: '0 12px' }} />
+                  {datos.metodo === 'NEQUI' && pendiente.cuentaOrigen && (
+                    <small style={{ color: colores.textoSuave }}>
+                      {datos.destino.replace(/\s/g, '') === pendiente.cuentaOrigen
+                        ? 'Es la cuenta desde la que pagó el cliente.'
+                        : `El cliente pagó desde ${pendiente.cuentaOrigen}.`}
+                    </small>
+                  )}
                 </div>
                 <div className="col-12 col-md-6">
                   <label style={etiqueta} htmlFor="re-monto">Monto *</label>

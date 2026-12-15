@@ -59,6 +59,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
     pagoInicial?.pagoImporteRecibido > 0 ? String(pagoInicial.pagoImporteRecibido) : ''
   )
   const [referencia, setReferencia] = useState('')
+  const [cuentaOrigen, setCuentaOrigen] = useState('')
   const [confirmandoCancelacion, setConfirmandoCancelacion] = useState(false)
   const requiereAnticipo = Boolean(pago?.pagoAnticipo ?? pagoInicial?.pagoAnticipo)
 
@@ -215,7 +216,11 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
     setProcesando('confirmar')
     limpiarMensajes()
     try {
-      const resumen = await confirmarPago(pedidoId)
+      if (esTransferencia && !/^3\d{9}$/.test(cuentaOrigen.replace(/\s/g, ''))) {
+        setError('Indica el celular Nequi desde el que transfirió el cliente (10 dígitos, empieza por 3).')
+        return
+      }
+      const resumen = await confirmarPago(pedidoId, esTransferencia ? cuentaOrigen.replace(/\s/g, '') : undefined)
       setPago(resumen)
       setAviso('Pago confirmado correctamente.')
       onPagado?.(resumen)
@@ -589,6 +594,31 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
                 }}>
                   Verifica la transferencia antes de confirmar el pago.
                 </small>
+              )}
+
+              {esTransferencia && puedeConfirmar && (
+                <div style={{ marginTop: '10px' }}>
+                  <label htmlFor={`cuenta-origen-${pedidoId}`} style={{
+                    display: 'block', color: colores.textoSuave, fontWeight: 600, marginBottom: '6px', fontSize: '12.5px'
+                  }}>
+                    Celular Nequi de origen *
+                  </label>
+                  <input
+                    id={`cuenta-origen-${pedidoId}`}
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength="13"
+                    value={cuentaOrigen}
+                    disabled={Boolean(procesando)}
+                    onChange={(event) => setCuentaOrigen(event.target.value)}
+                    placeholder="3001234567"
+                    aria-describedby={`cuenta-origen-ayuda-${pedidoId}`}
+                    style={{ ...input, width: '100%', padding: '0 10px' }}
+                  />
+                  <small id={`cuenta-origen-ayuda-${pedidoId}`} style={{ display: 'block', color: colores.textoSuave, marginTop: '5px' }}>
+                    Si se reembolsa este pedido, el dinero vuelve a esta cuenta.
+                  </small>
+                </div>
               )}
 
               {esTarjeta && esDomicilio ? (
