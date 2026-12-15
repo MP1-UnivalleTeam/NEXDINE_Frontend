@@ -539,7 +539,7 @@ function Menu() {
         minHeight: '100vh', backgroundColor: colores.fondo,
         display: 'flex', justifyContent: 'center', alignItems: 'center'
       }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -907,7 +907,7 @@ function Menu() {
 
                           <div style={{ marginTop: 'auto' }}>
                             <div className="tnum" style={{
-                              fontWeight: 700, color: colores.primario,
+                              fontWeight: 700, color: colores.primarioTexto,
                               fontSize: '17px', marginBottom: '10px', ...cifrasTabulares
                             }}>
                               {formatoPrecio(item.precio)}
@@ -998,7 +998,7 @@ function Menu() {
             <div style={{ fontSize: '13px', fontWeight: 600, color: colores.texto, whiteSpace: 'nowrap' }}>
               {totalItems} {totalItems === 1 ? 'producto' : 'productos'}
             </div>
-            <div className="tnum" style={{ fontSize: '15px', fontWeight: 700, color: colores.primario, ...cifrasTabulares }}>
+            <div className="tnum" style={{ fontSize: '15px', fontWeight: 700, color: colores.primarioTexto, ...cifrasTabulares }}>
               {formatoPrecio(subtotal)}
               <small style={{ color: colores.textoSuave, fontWeight: 500 }}> subtotal</small>
             </div>

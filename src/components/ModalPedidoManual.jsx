@@ -230,7 +230,7 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
 
                 {cargandoMenu ? (
                   <div role="status" style={{ textAlign: 'center', padding: '24px 0', color: colores.textoSuave }}>
-                    <div className="spinner-border spinner-border-sm" style={{ color: colores.primario }}></div>
+                    <div className="spinner-border spinner-border-sm" style={{ color: colores.primarioTexto }}></div>
                     <div style={{ fontSize: '13px', marginTop: '8px' }}>Cargando productos de la mesa…</div>
                   </div>
                 ) : errorMenu ? (
@@ -336,7 +336,7 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
                                 onClick={() => cambiarCantidad(linea.productoId, 1)}
                                 style={{
                                   width: '34px', height: '34px', border: 'none',
-                                  backgroundColor: colores.mint, color: colores.primario, cursor: 'pointer'
+                                  backgroundColor: colores.mint, color: colores.primarioTexto, cursor: 'pointer'
                                 }}
                               >
                                 <FiPlus size={13} />
@@ -375,7 +375,7 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
               }}>
                 <div className="tnum" style={{ ...cifrasTabulares }}>
                   <small style={{ color: colores.textoSuave, display: 'block' }}>Subtotal estimado</small>
-                  <strong style={{ color: colores.primario, fontSize: '16px' }}>{formatearDinero(totalEstimado)}</strong>
+                  <strong style={{ color: colores.primarioTexto, fontSize: '16px' }}>{formatearDinero(totalEstimado)}</strong>
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button type="button" className="btn" onClick={onCerrar} disabled={enviando} style={{ ...btnGhost, minHeight: '42px', padding: '0 16px' }}>

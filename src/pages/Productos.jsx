@@ -574,7 +574,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -879,12 +879,12 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                             <>
                               <div style={{
                                 width: '40px', height: '40px', borderRadius: '50%',
-                                backgroundColor: colores.mint, color: colores.primario,
+                                backgroundColor: colores.mint, color: colores.primarioTexto,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center'
                               }}>
                                 <FiCamera size={18} />
                               </div>
-                              <span style={{ fontSize: '12px', fontWeight: 600, color: colores.primario }}>+ Foto</span>
+                              <span style={{ fontSize: '12px', fontWeight: 600, color: colores.primarioTexto }}>+ Foto</span>
                             </>
                           )}
                         </button>

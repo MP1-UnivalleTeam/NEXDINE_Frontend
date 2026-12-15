@@ -259,7 +259,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
   if (cargando && !pagoActual) {
     return (
       <div style={{ ...tarjeta, padding: compacto ? '14px' : '18px', color: colores.textoSuave, fontSize: '13px' }}>
-        <div className="spinner-border spinner-border-sm" style={{ color: colores.primario }}></div>
+        <div className="spinner-border spinner-border-sm" style={{ color: colores.primarioTexto }}></div>
         <span style={{ marginLeft: '8px' }}>Consultando el estado del pago…</span>
       </div>
     )
@@ -315,7 +315,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
         borderRadius: radios.sm
       }}>
         <span style={{ color: colores.textoSuave, fontSize: '13px' }}>Total del pedido</span>
-        <strong className="tnum" style={{ color: colores.primario, fontSize: '18px', ...cifrasTabulares }}>
+        <strong className="tnum" style={{ color: colores.primarioTexto, fontSize: '18px', ...cifrasTabulares }}>
           {formatearDinero(pagoActual.total)}
         </strong>
       </div>
@@ -328,7 +328,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
           padding: '4px 10px',
           borderRadius: radios.full,
           backgroundColor: colores.mint,
-          color: colores.primario,
+          color: colores.primarioTexto,
           fontSize: '11px',
           fontWeight: 600
         }}>

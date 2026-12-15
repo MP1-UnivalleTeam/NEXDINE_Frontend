@@ -149,7 +149,7 @@ function CargadorImagen({
                 <div style={{
                   width: '48px', height: '48px', margin: '0 auto 10px auto',
                   borderRadius: '50%', backgroundColor: colores.mint,
-                  color: colores.primario, display: 'flex',
+                  color: colores.primarioTexto, display: 'flex',
                   alignItems: 'center', justifyContent: 'center'
                 }}>
                   <FiUploadCloud size={22} />
@@ -277,7 +277,7 @@ function CargadorImagen({
                     type="button"
                     className="btn"
                     style={{
-                      backgroundColor: colores.mint, color: colores.primario,
+                      backgroundColor: colores.mint, color: colores.primarioTexto,
                       border: `1px solid ${colores.borde}`, fontWeight: 600, borderRadius: radios.sm
                     }}
                     onClick={() => { onUrl(urlTexto.trim()); onCerrar() }}
@@ -299,7 +299,7 @@ function CargadorImagen({
 
             <div className="mt-3" style={{
               backgroundColor: colores.mint, borderRadius: radios.sm,
-              padding: '10px 12px', fontSize: '12.5px', color: colores.primario
+              padding: '10px 12px', fontSize: '12.5px', color: colores.primarioTexto
             }}>
               Formatos admitidos: JPG, PNG, WebP (máx. {formatearBytes(maxBytes)}).
               La subida a Cloudinary ocurre al guardar el producto.

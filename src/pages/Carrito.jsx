@@ -40,7 +40,7 @@ function EncabezadoCarrito({ sucursal, totalItems, irAlMenu }) {
               <FiCoffee size={20} />
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-              <strong style={{ color: colores.primario, fontSize: '14px' }}>NEXDINE</strong>
+              <strong style={{ color: colores.primarioTexto, fontSize: '14px' }}>NEXDINE</strong>
               <small style={{ color: colores.secundario, fontSize: '9px', letterSpacing: '0.12em' }}>GOURMET POS</small>
             </span>
           </button>
@@ -64,7 +64,7 @@ function EncabezadoCarrito({ sucursal, totalItems, irAlMenu }) {
             Menú Digital
           </button>
           <span aria-current="page" className="d-none d-md-inline" style={{
-            color: colores.primario, fontSize: '13px', fontWeight: 700,
+            color: colores.primarioTexto, fontSize: '13px', fontWeight: 700,
             borderBottom: `2px solid ${colores.primario}`, padding: '24px 0'
           }}>
             Bolsa de Pedido
@@ -72,7 +72,7 @@ function EncabezadoCarrito({ sucursal, totalItems, irAlMenu }) {
           <span aria-label={`${totalItems} productos en el carrito`} style={{
             position: 'relative', display: 'inline-flex', alignItems: 'center',
             justifyContent: 'center', width: '38px', height: '38px',
-            color: colores.primario, backgroundColor: colores.superficie,
+            color: colores.primarioTexto, backgroundColor: colores.superficie,
             borderRadius: radios.md
           }}>
             <FiShoppingCart size={19} />
@@ -291,12 +291,12 @@ function Carrito() {
             }}>
               <div style={{
                 width: '54px', height: '54px', margin: '0 auto 12px', borderRadius: '50%',
-                backgroundColor: colores.mint, color: colores.primario,
+                backgroundColor: colores.mint, color: colores.primarioTexto,
                 display: 'flex', alignItems: 'center', justifyContent: 'center'
               }}>
                 <FiShoppingCart size={23} />
               </div>
-              <h1 style={{ fontWeight: 700, color: colores.primario, fontSize: '20px', marginBottom: '6px' }}>
+              <h1 style={{ fontWeight: 700, color: colores.primarioTexto, fontSize: '20px', marginBottom: '6px' }}>
                 Tu carrito está vacío
               </h1>
               <p style={{ color: colores.textoSuave, maxWidth: '480px', margin: '0 auto 14px', fontSize: '13px' }}>
@@ -319,7 +319,7 @@ function Carrito() {
                   <small style={{ color: colores.secundario, fontWeight: 700, letterSpacing: '0.06em', fontSize: '10px' }}>
                     <FiCoffee style={{ marginRight: '5px' }} /> DESCUBRE EL MENÚ
                   </small>
-                  <h2 style={{ color: colores.primario, fontSize: '19px', fontWeight: 700, margin: '3px 0 0' }}>
+                  <h2 style={{ color: colores.primarioTexto, fontSize: '19px', fontWeight: 700, margin: '3px 0 0' }}>
                     Recomendados para ti
                   </h2>
                 </div>
@@ -391,7 +391,7 @@ function Carrito() {
                             {producto.descripcion?.trim() || 'Preparado para disfrutar.'}
                           </p>
                           <div className="mt-auto d-flex align-items-center justify-content-between gap-2">
-                            <strong style={{ color: colores.primario, fontSize: '14px', whiteSpace: 'nowrap' }}>
+                            <strong style={{ color: colores.primarioTexto, fontSize: '14px', whiteSpace: 'nowrap' }}>
                               {formatoPrecio(producto.precio)}
                             </strong>
                             <button type="button" className="btn" aria-label={`Agregar ${producto.nombre}`}
@@ -559,7 +559,7 @@ function Carrito() {
                                   <button
                                     type="button"
                                     className="btn btn-link btn-sm p-0"
-                                    style={{ color: colores.primario, fontWeight: 700 }}
+                                    style={{ color: colores.primarioTexto, fontWeight: 700 }}
                                     onClick={() => guardarObservacion(item.key)}
                                   >
                                     Guardar
@@ -645,7 +645,7 @@ function Carrito() {
                               onClick={() => actualizarCantidad(item.key, item.cantidad + 1)}
                               style={{
                                 width: '36px', height: '36px', border: 'none',
-                                backgroundColor: colores.mint, color: colores.primario,
+                                backgroundColor: colores.mint, color: colores.primarioTexto,
                                 cursor: 'pointer',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center'
                               }}
@@ -665,7 +665,7 @@ function Carrito() {
                       </div>
 
                       <div className="text-end" style={{ flexShrink: 0 }}>
-                        <strong className="tnum" style={{ color: colores.primario, fontSize: '16px', ...cifrasTabulares }}>
+                        <strong className="tnum" style={{ color: colores.primarioTexto, fontSize: '16px', ...cifrasTabulares }}>
                           {formatoPrecio(totalLinea)}
                         </strong>
                         <small style={{ display: 'block', color: colores.textoSuave, fontSize: '11px' }}>
@@ -752,7 +752,7 @@ function Carrito() {
                 <hr style={{ borderColor: colores.borde, opacity: 1 }} />
                 <div className="tnum" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', ...cifrasTabulares }}>
                   <strong style={{ color: colores.texto, fontSize: '15px' }}>Total</strong>
-                  <strong style={{ color: colores.primario, fontSize: '22px' }}>
+                  <strong style={{ color: colores.primarioTexto, fontSize: '22px' }}>
                     {formatoPrecio(total)}
                   </strong>
                 </div>

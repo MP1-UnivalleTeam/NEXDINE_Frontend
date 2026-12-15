@@ -324,7 +324,7 @@ function Domicilios() {
 
         {cargando && pedidosFiltrados.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primario }}></div>
+            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
             <div style={{ marginTop: '10px', fontSize: '13px' }}>Cargando domicilios…</div>
           </div>
         ) : pedidosFiltrados.length === 0 ? (

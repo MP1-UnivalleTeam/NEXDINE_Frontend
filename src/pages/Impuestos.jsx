@@ -181,7 +181,7 @@ function Impuestos() {
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -278,7 +278,7 @@ function Impuestos() {
                   marginTop: '18px', padding: '20px', borderRadius: radios.md,
                   backgroundColor: colores.superficie, textAlign: 'center'
                 }}>
-                  <div style={{ fontSize: '3rem', fontWeight: 700, color: colores.primario, lineHeight: 1 }}>
+                  <div style={{ fontSize: '3rem', fontWeight: 700, color: colores.primarioTexto, lineHeight: 1 }}>
                     {formatearPorcentaje(tasaVigente)}%
                   </div>
                   <small style={{ color: colores.textoSuave, display: 'block', marginTop: '8px' }}>
@@ -378,7 +378,7 @@ function Impuestos() {
                 </div>
 
                 <div style={{
-                  backgroundColor: colores.mint, color: colores.primario,
+                  backgroundColor: colores.mint, color: colores.primarioTexto,
                   borderRadius: radios.sm, padding: '11px 13px', fontSize: '12.5px',
                   display: 'flex', gap: '8px', lineHeight: 1.45
                 }}>

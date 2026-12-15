@@ -15,6 +15,7 @@
 export const colores = {
   // Identidad
   primario: 'var(--nx-primario)',          // #11362E Verde bosque profundo: navbar, CTAs, marcas
+  primarioTexto: 'var(--nx-primario-texto)', // El mismo verde como texto o ícono; más claro en modo oscuro
   secundario: 'var(--nx-secundario)',      // #2D6A4F Verde interactivo: hover, acciones secundarias
   mint: 'var(--nx-mint)',                  // #E8F5E9 Superficie suave: selección activa, contadores
 
@@ -39,6 +40,11 @@ export const colores = {
   error: '#EF4444',
   errorFondo: 'var(--nx-error-fondo)',     // #FEE2E2
   errorTexto: 'var(--nx-error-texto)',     // #991B1B
+  errorBorde: 'var(--nx-error-borde)',     // #FECACA
+  exitoBorde: 'var(--nx-exito-borde)',     // #A7F3D0
+  infoFondo: 'var(--nx-info-fondo)',       // #EFF6FF
+  infoTexto: 'var(--nx-info-texto)',       // #1D4ED8
+  infoBorde: 'var(--nx-info-borde)',       // #BFDBFE
 
   // Barra lateral
   sidebar: 'var(--nx-sidebar)'
@@ -81,7 +87,7 @@ export const btnPrimario = {
 /** Botón secundario / fantasma. */
 export const btnGhost = {
   backgroundColor: colores.tarjeta,
-  color: colores.primario,
+  color: colores.primarioTexto,
   border: `1px solid ${colores.borde}`,
   borderRadius: radios.sm,
   fontWeight: 600,
@@ -92,7 +98,7 @@ export const btnGhost = {
 /** Botón mint (agregar sugerencias / acciones suaves). */
 export const btnMint = {
   backgroundColor: colores.mint,
-  color: colores.primario,
+  color: colores.primarioTexto,
   border: `1px solid ${colores.borde}`,
   borderRadius: radios.sm,
   fontWeight: 600,

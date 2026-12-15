@@ -329,7 +329,7 @@ function Reportes() {
   if (!currentUser) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -434,7 +434,7 @@ function Reportes() {
 
         {cargando ? (
           <div role="status" style={{ ...tarjeta, padding: '56px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primario }}></div>
+            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
             <div style={{ marginTop: '10px' }}>Cargando reporte…</div>
           </div>
         ) : !datos ? (

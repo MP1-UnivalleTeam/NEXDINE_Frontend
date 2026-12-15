@@ -213,7 +213,7 @@ function Pedidos() {
   if (authLoading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -435,7 +435,7 @@ function Pedidos() {
 
         {cargando && pedidosBase.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primario }}></div>
+            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
             <div style={{ marginTop: '10px', fontSize: '13px' }}>Cargando pedidos…</div>
           </div>
         ) : pedidosBase.length === 0 ? (

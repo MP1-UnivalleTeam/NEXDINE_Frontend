@@ -353,7 +353,7 @@ function ParaLlevar() {
 
         {cargando && pedidosPorTab.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primario }}></div>
+            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
             <div style={{ marginTop: '10px', fontSize: '13px' }}>Cargando pedidos…</div>
           </div>
         ) : pedidosPorTab.length === 0 ? (

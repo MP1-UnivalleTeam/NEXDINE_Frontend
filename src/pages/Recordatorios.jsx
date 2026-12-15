@@ -268,7 +268,7 @@ function Recordatorios() {
   if (!currentUser) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -322,7 +322,7 @@ function Recordatorios() {
 
         {permiso === 'default' && (
           <div style={{ ...tarjeta, padding: '12px 16px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '13.5px' }}>
-            <FiBell style={{ color: colores.primario }} />
+            <FiBell style={{ color: colores.primarioTexto }} />
             <span style={{ flex: '1 1 260px', color: colores.texto }}>Permite las notificaciones del navegador para recibir los recordatorios aunque estés en otra pestaña.</span>
             <button type="button" className="btn" onClick={pedirPermiso} style={{ ...btnGhost, minHeight: '38px', fontSize: '13px' }}>Permitir notificaciones</button>
           </div>
@@ -359,7 +359,7 @@ function Recordatorios() {
 
         {cargando ? (
           <div role="status" style={{ ...tarjeta, padding: '48px', textAlign: 'center' }}>
-            <div className="spinner-border" style={{ color: colores.primario }}></div>
+            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
           </div>
         ) : ordenados.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>

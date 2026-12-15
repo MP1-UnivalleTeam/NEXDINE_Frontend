@@ -89,7 +89,7 @@ function CuponDescuento() {
     <div className="card mb-3" style={{ border: tarjeta.border, borderRadius: tarjeta.borderRadius, backgroundColor: tarjeta.background, boxShadow: tarjeta.boxShadow }}>
       <div className="card-body">
         <h6 className="mb-2">
-          <FiTag style={{ marginRight: '6px', color: colores.primario }} />
+          <FiTag style={{ marginRight: '6px', color: colores.primarioTexto }} />
           Cupón de descuento
         </h6>
 

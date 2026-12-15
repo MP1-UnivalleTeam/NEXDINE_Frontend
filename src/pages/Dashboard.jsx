@@ -354,11 +354,11 @@ function Dashboard() {
 
   const getRoleBadge = (rol) => {
     const styles = {
-      ADMINISTRADOR: { bg: colores.errorFondo, color: '#B91C1C', border: '#FECACA', icon: 'fa-shield-halved', label: 'Administrador' },
+      ADMINISTRADOR: { bg: colores.errorFondo, color: colores.errorTexto, border: colores.errorBorde, icon: 'fa-shield-halved', label: 'Administrador' },
       SUPERADMIN: { bg: colores.primario, color: '#ffffff', border: colores.primario, icon: 'fa-crown', label: 'Superadmin' },
-      COCINERO: { bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE', icon: 'fa-fire-flame-curved', label: 'Cocinero' },
-      MESERO: { bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE', icon: 'fa-bell-concierge', label: 'Mesero' },
-      CLIENTE: { bg: colores.exitoFondo, color: colores.exitoTexto, border: '#A7F3D0', icon: 'fa-user', label: 'Cliente' }
+      COCINERO: { bg: colores.infoFondo, color: colores.infoTexto, border: colores.infoBorde, icon: 'fa-fire-flame-curved', label: 'Cocinero' },
+      MESERO: { bg: colores.infoFondo, color: colores.infoTexto, border: colores.infoBorde, icon: 'fa-bell-concierge', label: 'Mesero' },
+      CLIENTE: { bg: colores.exitoFondo, color: colores.exitoTexto, border: colores.exitoBorde, icon: 'fa-user', label: 'Cliente' }
     }
     const style = styles[rol] || styles.CLIENTE
     return (
@@ -433,7 +433,7 @@ function Dashboard() {
                 })}
               </div>
               {hayFiltros && (
-                <button type="button" className="btn btn-sm btn-link" onClick={limpiarBusqueda} style={{ color: colores.primario }}>
+                <button type="button" className="btn btn-sm btn-link" onClick={limpiarBusqueda} style={{ color: colores.primarioTexto }}>
                   Limpiar filtros
                 </button>
               )}

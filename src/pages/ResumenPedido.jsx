@@ -89,7 +89,7 @@ function ResumenPedido() {
   if (loading) {
     return (
       <div className="text-center mt-5">
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
         <p className="text-muted mt-2">Cargando resumen...</p>
       </div>
     )
@@ -138,7 +138,7 @@ function ResumenPedido() {
       {resumen.numeroSeguimiento && (
         <p className="text-muted small">
           Número de seguimiento:{' '}
-          <strong style={{ color: colores.primario }}>{resumen.numeroSeguimiento}</strong>
+          <strong style={{ color: colores.primarioTexto }}>{resumen.numeroSeguimiento}</strong>
           {' '}
           <span className="badge bg-secondary">{etiquetaEstado(resumen.estado)}</span>
         </p>
@@ -245,7 +245,7 @@ function ResumenPedido() {
               <hr />
               <div className="d-flex justify-content-between">
                 <strong>Total</strong>
-                <strong style={{ color: colores.primario, fontSize: '1.2rem' }}>
+                <strong style={{ color: colores.primarioTexto, fontSize: '1.2rem' }}>
                   ${dps(resumen.total)}
                 </strong>
               </div>

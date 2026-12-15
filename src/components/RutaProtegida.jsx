@@ -26,7 +26,7 @@ function RutaProtegida({ roles, children }) {
   if (estado.cargando) {
     return (
       <div role="status" aria-label="Cargando" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }

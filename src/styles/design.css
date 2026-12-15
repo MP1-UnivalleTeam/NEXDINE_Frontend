@@ -12,6 +12,8 @@
   color-scheme: light;
   --nx-acento: #11362E;
   --nx-primario: var(--nx-acento);
+  /* Verde de marca usado como texto o ícono sobre tarjetas y fondos. */
+  --nx-primario-texto: var(--nx-primario);
   --nx-secundario: color-mix(in srgb, var(--nx-primario) 78%, #ffffff);
   --nx-mint: #E8F5E9;
   --nx-fondo: #F8FAFC;
@@ -27,13 +29,20 @@
   --nx-advertencia-texto: #92400E;
   --nx-error-fondo: #FEE2E2;
   --nx-error-texto: #991B1B;
+  --nx-error-borde: #FECACA;
+  --nx-exito-borde: #A7F3D0;
+  --nx-info-fondo: #EFF6FF;
+  --nx-info-texto: #1D4ED8;
+  --nx-info-borde: #BFDBFE;
   --nx-sidebar: var(--nx-primario);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --nx-acento-oscuro: #2E8B66;
+  --nx-acento-oscuro: #237A57;
   --nx-primario: var(--nx-acento-oscuro);
+  /* En oscuro el acento como texto se aclara para pasar 4.5:1 (WCAG AA). */
+  --nx-primario-texto: color-mix(in srgb, var(--nx-primario) 55%, #ffffff);
   --nx-mint: #15352B;
   --nx-fondo: #0B1220;
   --nx-superficie: #111A2A;
@@ -48,6 +57,11 @@
   --nx-advertencia-texto: #FCD34D;
   --nx-error-fondo: #3B1414;
   --nx-error-texto: #FCA5A5;
+  --nx-error-borde: #7F1D1D;
+  --nx-exito-borde: #065F46;
+  --nx-info-fondo: #0F1F3D;
+  --nx-info-texto: #93C5FD;
+  --nx-info-borde: #1E3A8A;
   --nx-sidebar: color-mix(in srgb, var(--nx-primario) 30%, #0B1220);
 }
 

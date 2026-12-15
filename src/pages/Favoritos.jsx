@@ -105,7 +105,7 @@ function Favoritos() {
   if (cargando) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -234,7 +234,7 @@ function Favoritos() {
                         {producto.descripcion || ''}
                       </p>
                       <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                        <strong className="tnum" style={{ color: colores.primario, fontSize: '17px', ...cifrasTabulares }}>
+                        <strong className="tnum" style={{ color: colores.primarioTexto, fontSize: '17px', ...cifrasTabulares }}>
                           {formatearDinero(producto.precio)}
                         </strong>
                         <button

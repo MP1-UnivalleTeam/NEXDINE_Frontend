@@ -5,7 +5,7 @@ function MesaQR({ mesaId, size = 200 }) {
 
   return (
     <div className="text-center">
-      <div className="d-inline-block p-3 bg-white rounded shadow">
+      <div className="d-inline-block p-3 rounded shadow" style={{ backgroundColor: '#FFFFFF' }}>
         <QRCodeSVG value={url} size={size} />
       </div>
       <p className="mt-2 text-muted">Mesa {mesaId}</p>

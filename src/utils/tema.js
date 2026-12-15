@@ -16,11 +16,11 @@ export const TEMAS = [
 
 /** Colores de acento disponibles: el tono claro y su versión para modo oscuro. */
 export const ACENTOS = [
-  { nombre: 'Bosque', claro: '#11362E', oscuro: '#2E8B66' },
-  { nombre: 'Azul', claro: '#1D4ED8', oscuro: '#3B82F6' },
+  { nombre: 'Bosque', claro: '#11362E', oscuro: '#237A57' },
+  { nombre: 'Azul', claro: '#1D4ED8', oscuro: '#2563EB' },
   { nombre: 'Vino', claro: '#9F1239', oscuro: '#E11D48' },
-  { nombre: 'Ámbar', claro: '#B45309', oscuro: '#D97706' },
-  { nombre: 'Morado', claro: '#6D28D9', oscuro: '#8B5CF6' },
+  { nombre: 'Ámbar', claro: '#B45309', oscuro: '#B45309' },
+  { nombre: 'Morado', claro: '#6D28D9', oscuro: '#7C3AED' },
   { nombre: 'Pizarra', claro: '#334155', oscuro: '#64748B' }
 ]
 

@@ -124,8 +124,8 @@ function Registro() {
         boxShadow: sombras.nivel3, background: colores.tarjeta
       }}>
         <div className="text-center mb-4">
-          <i className="fa-solid fa-utensils fa-2x" style={{ color: colores.primario }}></i>
-          <h3 className="mt-2" style={{ color: colores.primario, fontWeight: 'bold', letterSpacing: '2px' }}>
+          <i className="fa-solid fa-utensils fa-2x" style={{ color: colores.primarioTexto }}></i>
+          <h3 className="mt-2" style={{ color: colores.primarioTexto, fontWeight: 'bold', letterSpacing: '2px' }}>
             NEXDINE
           </h3>
           <p style={{ color: colores.textoSuave, margin: 0, fontSize: '14px' }}>
@@ -158,7 +158,7 @@ function Registro() {
                 <span style={{
                   width: '40px', height: '40px', borderRadius: '50%', backgroundColor: colores.mint,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  color: colores.primario, flexShrink: 0
+                  color: colores.primarioTexto, flexShrink: 0
                 }}>
                   <i className="fa-solid fa-user"></i>
                 </span>
@@ -179,7 +179,7 @@ function Registro() {
                 <span style={{
                   width: '40px', height: '40px', borderRadius: '50%', backgroundColor: colores.mint,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  color: colores.primario, flexShrink: 0
+                  color: colores.primarioTexto, flexShrink: 0
                 }}>
                   <i className="fa-solid fa-shield-halved"></i>
                 </span>

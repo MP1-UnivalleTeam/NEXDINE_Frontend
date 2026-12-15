@@ -400,7 +400,7 @@ function Mesas() {
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primario }}></div>
+        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
       </div>
     )
   }
@@ -445,8 +445,7 @@ function Mesas() {
                   className="btn"
                   style={{ ...btnGhost, minHeight: '44px' }}
                   onClick={() => navigate('/sucursales')}
-                  title="Ir a la gestión de sucursales"
-                  disabled={!esSuperadmin}
+                  title="Ir a sucursales y horarios"
                 >
                   <FiLink2 style={{ marginRight: '5px' }} /> Sucursales
                 </button>
@@ -490,7 +489,8 @@ function Mesas() {
                   border: 'none',
                   padding: '0 12px',
                   fontSize: '14px',
-                  backgroundColor: 'rgba(255,255,255,0.95)'
+                  backgroundColor: colores.tarjeta,
+                  color: colores.texto
                 }}
               />
               <button
@@ -873,7 +873,7 @@ function Mesas() {
 
                     {cargandoPedidos && pedidosMesa.length === 0 ? (
                       <div role="status" style={{ textAlign: 'center', padding: '24px 0', color: colores.textoSuave, fontSize: '13px' }}>
-                        <div className="spinner-border spinner-border-sm" style={{ color: colores.primario }}></div>
+                        <div className="spinner-border spinner-border-sm" style={{ color: colores.primarioTexto }}></div>
                         <div style={{ marginTop: '8px' }}>Cargando órdenes de la mesa…</div>
                       </div>
                     ) : pedidosMesa.length === 0 ? (

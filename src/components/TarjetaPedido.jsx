@@ -175,7 +175,7 @@ function TarjetaPedido({
           borderTop: `1px solid ${colores.borde}`, paddingTop: '7px', marginTop: '3px'
         }}>
           <strong style={{ color: colores.texto }}>Total</strong>
-          <strong style={{ color: colores.primario, fontSize: '17px' }}>{formatearDinero(pedido.total)}</strong>
+          <strong style={{ color: colores.primarioTexto, fontSize: '17px' }}>{formatearDinero(pedido.total)}</strong>
         </div>
       </div>
 
@@ -198,7 +198,7 @@ function TarjetaPedido({
           onClick={() => setModalFactura(true)}
           style={{
             ...btnGhost, minHeight: '40px', fontSize: '13px', marginTop: '12px',
-            color: colores.primario, borderColor: colores.primario
+            color: colores.primarioTexto, borderColor: colores.primario
           }}
         >
           <FiFileText style={{ marginRight: '6px' }} />

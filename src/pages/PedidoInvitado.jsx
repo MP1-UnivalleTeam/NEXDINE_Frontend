@@ -187,7 +187,7 @@ function PedidoInvitado() {
             marginBottom: '12px',
             ...cifrasTabulares
           }}>
-            <strong style={{ fontSize: '1.3rem', color: colores.primario }}>
+            <strong style={{ fontSize: '1.3rem', color: colores.primarioTexto }}>
               {pedidoConfirmado.numeroSeguimiento || pedidoConfirmado.id}
             </strong>
           </div>
@@ -561,7 +561,7 @@ function PedidoInvitado() {
                 <hr style={{ borderColor: colores.borde, opacity: 1 }} />
                 <div className="tnum" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', ...cifrasTabulares }}>
                   <strong style={{ color: colores.texto, fontSize: '15px' }}>Total</strong>
-                  <strong style={{ color: colores.primario, fontSize: '22px' }}>
+                  <strong style={{ color: colores.primarioTexto, fontSize: '22px' }}>
                     {formatoPrecio(total)}
                   </strong>
                 </div>
