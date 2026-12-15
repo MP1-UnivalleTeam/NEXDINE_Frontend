@@ -5,6 +5,7 @@ import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
 import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
 import ModalCancelarPedido from '../components/ModalCancelarPedido.jsx'
+import AvisoReembolso from '../components/AvisoReembolso.jsx'
 import { listarMisPedidos, cancelarPedido } from '../services/pedidos.js'
 import { infoEstado, etiquetaTipoServicio, contarProductos } from '../utils/pedidos.js'
 import { formatearDinero } from '../utils/dinero.js'
@@ -144,6 +145,11 @@ function MisPedidos() {
                       Ver detalle <FiChevronRight />
                     </button>
                   </div>
+                  {p.estado === 'CANCELADO' && (
+                    <div style={{ flex: '1 1 100%' }}>
+                      <AvisoReembolso pedidoId={p.id} modo="resumen" compacto />
+                    </div>
+                  )}
                 </li>
               )
             })}

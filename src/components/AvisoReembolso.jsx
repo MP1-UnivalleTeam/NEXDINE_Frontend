@@ -17,7 +17,7 @@ function adonde(info) {
  * modo "cancelar": antes de cancelar (incluye "no se te cobró nada").
  * modo "resumen": después de cancelar, con el estado del reembolso.
  */
-function AvisoReembolso({ pedidoId, modo = 'resumen', notaPersonal = '' }) {
+function AvisoReembolso({ pedidoId, modo = 'resumen', notaPersonal = '', compacto = false }) {
   const [info, setInfo] = useState(null)
 
   useEffect(() => {
@@ -28,7 +28,7 @@ function AvisoReembolso({ pedidoId, modo = 'resumen', notaPersonal = '' }) {
   }, [pedidoId])
 
   if (!info) return null
-  if (info.estado === 'NO_APLICA' && modo === 'resumen') return null
+  if (info.estado === 'NO_APLICA' && modo === 'resumen' && !compacto) return null
   if (info.estado === 'PREVISTO' && modo === 'resumen') return null
 
   const monto = info.monto != null ? formatearDinero(info.monto) : ''
@@ -62,7 +62,7 @@ function AvisoReembolso({ pedidoId, modo = 'resumen', notaPersonal = '' }) {
   return (
     <div role="status" style={{
       backgroundColor: colorFondo, color: colorTexto, borderRadius: radios.sm,
-      padding: '10px 12px', fontSize: '13px', marginBottom: '14px', display: 'flex', gap: '8px'
+      padding: '10px 12px', fontSize: '13px', marginBottom: compacto ? 0 : '14px', display: 'flex', gap: '8px'
     }}>
       <Icono style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
       <span>
