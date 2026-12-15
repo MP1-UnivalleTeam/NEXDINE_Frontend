@@ -812,7 +812,7 @@ function Menu() {
                 </div>
                 <div className="row g-3">
                   {categoria.productos.map(item => (
-                    <div key={item.id} className="col-6 col-lg-4">
+                    <div key={item.id} className="col-6 col-md-4 col-lg-3">
                       <div
                         style={{
                           ...tarjeta,
@@ -973,10 +973,12 @@ function Menu() {
 
       {/* RF034 — Sugerencias (tanto menú QR como público) */}
       {menuFiltrado.length > 0 && menuFiltrado[0]?.productos?.length > 0 && (
-        <Sugerencias
-          productoActual={menuFiltrado[0].productos[0]}
-          onAgregar={() => {}}
-        />
+        <div className="container" style={{ maxWidth: '1200px' }}>
+          <Sugerencias
+            productoActual={menuFiltrado[0].productos[0]}
+            onAgregar={() => {}}
+          />
+        </div>
       )}
 
       {/* Barra inferior de pedido (móvil) — siempre visible con items */}
@@ -994,7 +996,8 @@ function Menu() {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
-          padding: '12px 16px max(12px, env(safe-area-inset-bottom)) 16px'
+          // El contenido de la barra se alinea con la columna de la página, no con el borde de la ventana.
+          padding: '12px max(16px, calc((100vw - 1200px) / 2 + 12px)) max(12px, env(safe-area-inset-bottom)) max(16px, calc((100vw - 1200px) / 2 + 12px))'
         }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: '13px', fontWeight: 600, color: colores.texto, whiteSpace: 'nowrap' }}>
