@@ -11,6 +11,11 @@ export async function actualizarPerfil(datos) {
   return response.data
 }
 
+export async function cambiarContrasena(actual, nueva) {
+  const response = await api.post('/api/perfil/contrasena', { actual, nueva })
+  return response.data
+}
+
 export async function subirFotoPerfil(archivo) {
   const datos = new FormData()
   datos.append('archivo', archivo)

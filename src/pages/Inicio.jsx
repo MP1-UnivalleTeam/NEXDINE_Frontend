@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   FiAlertTriangle, FiArrowRight, FiCheckCircle, FiClock, FiDollarSign, FiShoppingBag, FiXCircle, FiRefreshCw
 } from 'react-icons/fi'
@@ -14,6 +14,7 @@ import { MODULOS } from '../config/navegacion.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { normalizarEstado } from '../utils/pedidos.js'
 import { colores, radios, tarjeta, btnGhost, cifrasTabulares } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 const ETAPAS = [
   { estado: 'PENDIENTE', etiqueta: 'Por confirmar', color: '#F59E0B' },
@@ -93,9 +94,7 @@ function Inicio() {
 
   if (!currentUser) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -131,19 +130,19 @@ function Inicio() {
             <div style={{ ...tarjeta, padding: '18px', height: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <h2 id="titulo-flujo" style={{ fontSize: '1rem', fontWeight: 700, color: colores.texto, margin: 0 }}>Pedidos en curso</h2>
-                <a href={MODULOS.pedidos.ruta} style={{ fontSize: '13px', fontWeight: 600, color: colores.primarioTexto, textDecoration: 'none' }}>
+                <Link to={MODULOS.pedidos.ruta} style={{ fontSize: '13px', fontWeight: 600, color: colores.primarioTexto, textDecoration: 'none' }}>
                   Ver todos <FiArrowRight aria-hidden="true" />
-                </a>
+                </Link>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px' }}>
                 {ETAPAS.map(etapa => (
-                  <a key={etapa.estado} href={MODULOS.pedidos.ruta} style={{
+                  <Link key={etapa.estado} to={MODULOS.pedidos.ruta} style={{
                     textDecoration: 'none', borderRadius: radios.md, padding: '14px', backgroundColor: colores.superficie,
                     borderTop: `4px solid ${etapa.color}`, color: colores.texto
                   }}>
                     <div style={{ fontSize: '1.8rem', fontWeight: 700, ...cifrasTabulares }}>{porEtapa[etapa.estado].length}</div>
                     <div style={{ fontSize: '13px', color: colores.textoSuave, fontWeight: 600 }}>{etapa.etiqueta}</div>
-                  </a>
+                  </Link>
                 ))}
               </div>
               {totalActivos === 0 && !cargando && (
@@ -170,7 +169,7 @@ function Inicio() {
                     }}>
                       <FiAlertTriangle style={{ flexShrink: 0 }} aria-hidden="true" />
                       <span style={{ flex: 1 }}>{a.texto}</span>
-                      <a href={a.ruta} style={{ fontWeight: 700, color: 'inherit', whiteSpace: 'nowrap' }}>{a.accion}</a>
+                      <Link to={a.ruta} style={{ fontWeight: 700, color: 'inherit', whiteSpace: 'nowrap' }}>{a.accion}</Link>
                     </li>
                   ))}
                 </ul>
@@ -184,7 +183,7 @@ function Inicio() {
           <h2 id="titulo-accesos" style={{ fontSize: '1rem', fontWeight: 700, color: colores.texto, marginBottom: '10px' }}>Accesos rápidos</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '10px' }}>
             {ACCESOS.map(clave => MODULOS[clave]).filter(m => m.roles.includes(currentUser.rol)).map(m => (
-              <a key={m.ruta} href={m.ruta} style={{ ...tarjeta, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: colores.texto }}>
+              <Link key={m.ruta} to={m.ruta} style={{ ...tarjeta, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: colores.texto }}>
                 <span style={{ width: '38px', height: '38px', borderRadius: radios.md, backgroundColor: colores.mint, color: colores.primarioTexto, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <i className={`fa-solid ${m.icono}`} aria-hidden="true"></i>
                 </span>
@@ -192,7 +191,7 @@ function Inicio() {
                   <strong style={{ display: 'block', fontSize: '14px' }}>{m.etiqueta}</strong>
                   <small style={{ color: colores.textoSuave }}>{m.descripcion}</small>
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </section>

@@ -1,36 +1,39 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
-import Registro from './pages/Registro.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import Menu from './pages/Menu.jsx'
-import Productos from './pages/Productos.jsx'
-import Mesas from './pages/Mesas.jsx'
-import Sucursales from './pages/Sucursales.jsx'
-import Carrito from './pages/Carrito.jsx'
-import PedidoInvitado from './pages/PedidoInvitado.jsx'
-import ResumenPedido from './pages/ResumenPedido.jsx'
-import Pedidos from './pages/Pedidos.jsx'
-import ParaLlevar from './pages/ParaLlevar.jsx'
-import Domicilios from './pages/Domicilios.jsx'
-import Favoritos from './pages/Favoritos.jsx'
-import Impuestos from './pages/Impuestos.jsx'
-import Reportes from './pages/Reportes.jsx'
-import Recordatorios from './pages/Recordatorios.jsx'
-import Reembolsos from './pages/Reembolsos.jsx'
-import MisPedidos from './pages/MisPedidos.jsx'
-import Perfil from './pages/Perfil.jsx'
-import Inicio from './pages/Inicio.jsx'
-import Cocina from './pages/Cocina.jsx'
+const Registro = lazy(() => import('./pages/Registro.jsx'))
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
+const Menu = lazy(() => import('./pages/Menu.jsx'))
+const Productos = lazy(() => import('./pages/Productos.jsx'))
+const Mesas = lazy(() => import('./pages/Mesas.jsx'))
+const Sucursales = lazy(() => import('./pages/Sucursales.jsx'))
+const Carrito = lazy(() => import('./pages/Carrito.jsx'))
+const PedidoInvitado = lazy(() => import('./pages/PedidoInvitado.jsx'))
+const ResumenPedido = lazy(() => import('./pages/ResumenPedido.jsx'))
+const Pedidos = lazy(() => import('./pages/Pedidos.jsx'))
+const ParaLlevar = lazy(() => import('./pages/ParaLlevar.jsx'))
+const Domicilios = lazy(() => import('./pages/Domicilios.jsx'))
+const Favoritos = lazy(() => import('./pages/Favoritos.jsx'))
+const Impuestos = lazy(() => import('./pages/Impuestos.jsx'))
+const Reportes = lazy(() => import('./pages/Reportes.jsx'))
+const Recordatorios = lazy(() => import('./pages/Recordatorios.jsx'))
+const Reembolsos = lazy(() => import('./pages/Reembolsos.jsx'))
+const MisPedidos = lazy(() => import('./pages/MisPedidos.jsx'))
+const Perfil = lazy(() => import('./pages/Perfil.jsx'))
+const Inicio = lazy(() => import('./pages/Inicio.jsx'))
+const Cocina = lazy(() => import('./pages/Cocina.jsx'))
 import RutaProtegida, { RedireccionInicio } from './components/RutaProtegida.jsx'
 import { MODULOS } from './config/navegacion.js'
 import { CarritoProvider } from './context/CarritoContext.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import DialogoGlobal from './components/DialogoGlobal.jsx'
 
 function App() {
   return (
     <BrowserRouter>
       <CarritoProvider>
         <ErrorBoundary>
+          <Suspense fallback={<div role="status" aria-label="Cargando" style={{ minHeight: '100vh' }} />}>
           <Routes>
             {/* Públicas: inicio de sesión, registro y flujo de pedido del cliente */}
             <Route path="/" element={<RedireccionInicio />} />
@@ -72,7 +75,9 @@ function App() {
             <Route path="/horarios" element={<Navigate to="/sucursales" replace />} />
             <Route path="*" element={<RedireccionInicio />} />
           </Routes>
+          </Suspense>
         </ErrorBoundary>
+        <DialogoGlobal />
       </CarritoProvider>
     </BrowserRouter>
   )

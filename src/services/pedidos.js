@@ -21,6 +21,40 @@ export async function crearPedidoInvitado(datos) {
   return response.data
 }
 
+/** Crea, confirma y deja pagado/seleccionado el pedido en una sola transacción del servidor. */
+export async function crearPedidoCompleto(datos) {
+  const propina = datos.propina
+  const cuerpo = {
+    nombre: datos.nombre,
+    telefono: datos.telefono,
+    tipoServicio: datos.tipoServicio,
+    direccion: datos.direccion || null,
+    referencia: datos.referencia || null,
+    sucursalId: datos.sucursalId,
+    correo: datos.correo || null,
+    metodoPago: datos.metodoPago,
+    cuentaOrigen: datos.cuentaOrigen || null,
+    banco: datos.banco || null,
+    ultimos4: datos.ultimos4 || null,
+    cuponCodigo: datos.cuponCodigo || null,
+    items: datos.items.map(item => ({
+      productoId: item.producto.id,
+      cantidad: item.cantidad,
+      opcionIds: item.opciones?.map(o => o.id) || [],
+      observaciones: item.observaciones || null
+    }))
+  }
+  if (propina?.tipo === 'porcentaje' && Number(propina.porcentaje) > 0) {
+    cuerpo.propinaTipo = 'PORCENTAJE'
+    cuerpo.propinaPorcentaje = propina.porcentaje
+  } else if (Number(propina?.valor) > 0) {
+    cuerpo.propinaTipo = 'PERSONALIZADA'
+    cuerpo.propinaValor = propina.valor
+  }
+  const response = await api.post('/api/pedidos/invitado/completo', cuerpo)
+  return response.data
+}
+
 export async function agregarItemPedido(pedidoId, item) {
   const params = new URLSearchParams()
   params.append('productoId', item.producto.id)

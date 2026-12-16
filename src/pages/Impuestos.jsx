@@ -13,6 +13,8 @@ import {
 } from '../services/impuestos.js'
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { colores, tarjeta, radios, btnPrimario, btnGhost, estiloBadge, input } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
+import { confirmar } from '../components/DialogoGlobal.jsx'
 
 function formatearPorcentaje(valor) {
   const numero = Number(valor)
@@ -154,13 +156,15 @@ function Impuestos() {
 
   const alternarEstado = async () => {
     if (guardando || cambiandoEstado) return
+    if (!await confirmar({ titulo: activo ? '¿Desactivar el impuesto?' : '¿Activar el impuesto?', mensaje: activo ? 'Los pedidos nuevos se cobrarán con 0 % de impuesto.' : 'Se aplicará a todos los pedidos nuevos.', confirmar: activo ? 'Desactivar' : 'Activar', peligro: activo })) return
     setErrorForm('')
     setSuccessMessage('')
     setCambiandoEstado(true)
     try {
       const datos = await cambiarEstadoImpuesto(!activo)
       setConfig(datos)
-      setPorcentaje(datos?.porcentaje != null ? String(datos.porcentaje) : porcentaje)
+      // No pisa lo que el usuario escribió y aún no guardó.
+      if (String(config?.porcentaje ?? '') === porcentaje && datos?.porcentaje != null) setPorcentaje(String(datos.porcentaje))
       setActivo(Boolean(datos?.activo))
       setSuccessMessage(
         datos?.activo
@@ -180,9 +184,7 @@ function Impuestos() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -291,7 +293,7 @@ function Impuestos() {
                 <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
                     <span style={{ color: colores.textoSuave }}>Restaurante</span>
-                    <span style={{ color: colores.texto, fontFamily: 'monospace', fontSize: '11.5px' }}>
+                    <span style={{ color: colores.texto, fontFamily: 'monospace', fontSize: '12px' }}>
                       {config.restauranteId || '—'}
                     </span>
                   </div>

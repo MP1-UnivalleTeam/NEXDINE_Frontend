@@ -4,6 +4,7 @@ import api from '../services/api.js'
 import MoneyInput from './MoneyInput.jsx'
 import { obtenerMensajeError } from '../services/mensajes.js'
 import { colores, radios, sombras, tarjeta, btnPrimario, btnGhost } from '../styles/tokens.js'
+import { confirmar } from './DialogoGlobal.jsx'
 
 const FORMULARIO_VACIO = {
   codigo: '',
@@ -133,7 +134,7 @@ function GestionCupones({ onClose }) {
   const cambiarEstado = async (cupon) => {
     const nuevoEstado = !cupon.activo
     const accion = nuevoEstado ? 'activar' : 'desactivar'
-    if (!window.confirm(`¿Desea ${accion} el cupón ${cupon.codigo}?`)) return
+    if (!await confirmar({ titulo: `¿Desea ${accion} el cupón ${cupon.codigo}?`, confirmar: accion.charAt(0).toUpperCase() + accion.slice(1) })) return
 
     setCambiandoId(cupon.id)
     setError('')
@@ -151,7 +152,7 @@ function GestionCupones({ onClose }) {
   }
 
   const eliminar = async (cupon) => {
-    if (!window.confirm(`¿Eliminar el cupón ${cupon.codigo}? Esta acción no se puede deshacer.`)) return
+    if (!await confirmar({ titulo: `¿Eliminar el cupón ${cupon.codigo}?`, mensaje: 'Esta acción no se puede deshacer.', confirmar: 'Eliminar', peligro: true })) return
 
     setCambiandoId(cupon.id)
     setError('')
@@ -342,7 +343,7 @@ function GestionCupones({ onClose }) {
                         <td>
                           <span style={{
                             display: 'inline-flex', padding: '4px 9px', borderRadius: radios.full,
-                            fontSize: '11px', fontWeight: 700, ...badge
+                            fontSize: '12px', fontWeight: 700, ...badge
                           }}>{estado}</span>
                         </td>
                         <td>

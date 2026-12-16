@@ -86,7 +86,7 @@ function AvisosRecordatorios() {
         }}>
           <FiBell style={{ color: colores.advertencia, flexShrink: 0, marginTop: '3px' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <small style={{ color: colores.textoSuave, fontWeight: 700, textTransform: 'uppercase', fontSize: '10.5px', letterSpacing: '0.05em' }}>
+            <small style={{ color: colores.textoSuave, fontWeight: 700, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '0.05em' }}>
               Recordatorio
             </small>
             <div style={{ fontWeight: 700, color: colores.texto }}>{aviso.titulo}</div>

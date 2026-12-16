@@ -114,7 +114,7 @@ function Sugerencias({ productoActual, onAgregar, excluir = [] }) {
                   {formatearDinero(producto.precio || 0)}
                 </p>
                 {!producto.disponible && (
-                  <span className="badge" style={{ ...estiloBadge(colores.errorFondo, colores.errorTexto), fontSize: '0.65rem' }}>No disponible</span>
+                  <span className="badge" style={{ ...estiloBadge(colores.errorFondo, colores.errorTexto), fontSize: '0.75rem' }}>No disponible</span>
                 )}
                 <button
                   type="button"

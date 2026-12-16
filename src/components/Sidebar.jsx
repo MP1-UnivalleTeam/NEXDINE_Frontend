@@ -6,8 +6,8 @@
  * URL, así que siempre coincide con la pantalla abierta. En pantallas
  * pequeñas se convierte en una barra superior con menú desplegable.
  */
-import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { FiMenu, FiX, FiLogOut, FiInfo } from 'react-icons/fi'
 import { obtenerContextoMenu } from '../utils/contextoMenu.js'
 import { sincronizarConPerfil } from '../utils/tema.js'
@@ -18,11 +18,14 @@ import AvisosRecordatorios from './AvisosRecordatorios.jsx'
 import Avatar from './Avatar.jsx'
 import BotonTema from './BotonTema.jsx'
 
-function Sidebar({ currentUser, rutaActual, onLogout }) {
+/** Lo activa RutaProtegida: el menú vive una sola vez en el layout y no se remonta al navegar. */
+export const MenuEnLayout = createContext(false)
+
+export function MenuLateral({ currentUser, onLogout }) {
   const ubicacion = useLocation()
   const [abierto, setAbierto] = useState(false)
   const [aviso, setAviso] = useState('')
-  const ruta = ubicacion.pathname || rutaActual
+  const ruta = ubicacion.pathname
 
   // RF026 / RF029: aplica el tema y el color de acento guardados en el perfil.
   useEffect(() => {
@@ -42,7 +45,7 @@ function Sidebar({ currentUser, rutaActual, onLogout }) {
       if (texto) {
         setAviso(texto)
         sessionStorage.removeItem(CLAVE_AVISO)
-        const t = setTimeout(() => setAviso(''), 6000)
+        const t = setTimeout(() => setAviso(''), 10000)
         return () => clearTimeout(t)
       }
     } catch {
@@ -73,15 +76,15 @@ function Sidebar({ currentUser, rutaActual, onLogout }) {
     const href = item.clave === 'menu' ? rutaMenuCliente : item.ruta
     return (
       <li key={item.clave}>
-        <a
-          href={href}
+        <Link
+          to={href}
           className={`nexdine-enlace${activo ? ' activo' : ''}`}
           aria-current={activo ? 'page' : undefined}
           title={item.descripcion}
         >
           <i className={`fa-solid ${item.icono}`} aria-hidden="true"></i>
           <span>{item.etiqueta}</span>
-        </a>
+        </Link>
       </li>
     )
   }
@@ -96,7 +99,7 @@ function Sidebar({ currentUser, rutaActual, onLogout }) {
         <div style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: '15px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {moduloActual?.etiqueta || 'NexDine'}
         </div>
-        <a href="/perfil" aria-label="Mi perfil"><Avatar usuario={currentUser} tamano={32} /></a>
+        <Link to="/perfil" aria-label="Mi perfil"><Avatar usuario={currentUser} tamano={32} /></Link>
       </header>
 
       {abierto && <div className="nexdine-velo" onClick={() => setAbierto(false)} aria-hidden="true" />}
@@ -128,17 +131,17 @@ function Sidebar({ currentUser, rutaActual, onLogout }) {
         </div>
 
         <div className="nexdine-usuario">
-          <a href="/perfil" className={`nexdine-tarjeta-usuario${ruta === '/perfil' ? ' activo' : ''}`} title="Mi perfil: foto, tema y datos" aria-current={ruta === '/perfil' ? 'page' : undefined}>
+          <Link to="/perfil" className={`nexdine-tarjeta-usuario${ruta === '/perfil' ? ' activo' : ''}`} aria-current={ruta === '/perfil' ? 'page' : undefined}>
             <Avatar usuario={currentUser} tamano={36} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {currentUser.nombre}
               </div>
-              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.65)' }}>
+              <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.65)' }}>
                 {ETIQUETAS_ROL[currentUser.rol] || 'Usuario'} · Mi perfil
               </div>
             </div>
-          </a>
+          </Link>
           <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
             <BotonTema conSesion variante="oscura" />
             <button type="button" className="nexdine-salir" onClick={() => { if (onLogout) onLogout() }}>
@@ -167,6 +170,11 @@ function Sidebar({ currentUser, rutaActual, onLogout }) {
       {esAdmin && <AvisosRecordatorios />}
     </>
   )
+}
+
+/** Compatibilidad: las pantallas aún lo declaran; dentro del layout no dibuja nada. */
+function Sidebar(props) {
+  return useContext(MenuEnLayout) ? null : <MenuLateral {...props} />
 }
 
 export default Sidebar

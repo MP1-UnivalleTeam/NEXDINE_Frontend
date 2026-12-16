@@ -10,20 +10,20 @@ function Login() {
   const [contraseña, setContraseña] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
-  const [verificandoSesion, setVerificandoSesion] = useState(true)
+  const [suspendido, setSuspendido] = useState(false)
+  const [verContrasena, setVerContrasena] = useState(false)
+  // El formulario se muestra de inmediato: la comprobación de sesión corre en segundo plano.
+  const [arranqueLento, setArranqueLento] = useState(false)
   const navigate = useNavigate()
 
 
   useEffect(() => {
     let cancelado = false
-    api.get('/api/auth/check', { timeout: 5000 })
+    api.get('/api/auth/check', { timeout: 70000 })
       .then((response) => {
         if (!cancelado) navigate(rutaInicio(response.data?.rol), { replace: true })
       })
       .catch(() => {})
-      .finally(() => {
-        if (!cancelado) setVerificandoSesion(false)
-      })
     return () => { cancelado = true }
   }, [navigate])
 
@@ -32,6 +32,7 @@ function Login() {
     if (cargando) return
 
     setError('')
+    setSuspendido(false)
     if (!nombre.trim() || !contraseña) {
       setError('Ingresa tu usuario y contraseña.')
       return
@@ -42,36 +43,26 @@ function Login() {
     params.append('contraseña', contraseña)
 
     setCargando(true)
+    // Servidor dormido (planes gratuitos): tras unos segundos se explica la espera.
+    const aviso = setTimeout(() => setArranqueLento(true), 4000)
     try {
-      const response = await api.post('/login', params)
+      const response = await api.post('/login', params, { timeout: 70000 })
       navigate(rutaInicio(response.data?.rol), { replace: true })
     } catch (err) {
       const estado = err.response?.status
       if (estado === 401) {
         setError('Usuario o contraseña incorrectos.')
       } else if (estado === 403) {
-        setError('Usuario suspendido')
+        setSuspendido(true)
       } else {
         setError(obtenerMensajeError(err, 'No fue posible iniciar sesión. Intenta nuevamente.'))
       }
     } finally {
+      clearTimeout(aviso)
+      setArranqueLento(false)
       setCargando(false)
     }
   }
-
-  if (verificandoSesion) {
-    return (
-      <div style={{
-        minHeight: '100vh', backgroundColor: colores.fondo,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '12px'
-      }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }} role="status"></div>
-        <small style={{ color: colores.textoSuave }}>Verificando sesión...</small>
-      </div>
-    )
-  }
-
-  const suspendido = error === 'Usuario suspendido'
 
   return (
     <div style={{
@@ -91,7 +82,7 @@ function Login() {
         background: colores.tarjeta
       }}>
         <div className="text-center mb-4">
-          <i className="fa-solid fa-utensils fa-2x" style={{ color: colores.primarioTexto }}></i>
+          <i className="fa-solid fa-utensils fa-2x" aria-hidden="true" style={{ color: colores.primarioTexto }}></i>
           <h3 className="mt-2" style={{
             color: colores.primarioTexto,
             fontWeight: 'bold',
@@ -107,19 +98,20 @@ function Login() {
               type="text"
               name="nombre"
               className="form-control"
-              placeholder="Ej: jesus"
+              placeholder="Tu usuario"
               autoComplete="username"
               required
               value={nombre}
-              onChange={(event) => { setNombre(event.target.value); setError('') }}
+              onChange={(event) => { setNombre(event.target.value); setError(''); setSuspendido(false) }}
               disabled={cargando}
             />
           </div>
           <div className="mb-3">
             <label className="form-label fw-semibold" htmlFor="login-contrasena">Contraseña</label>
+            <div className="position-relative">
             <input
               id="login-contrasena"
-              type="password"
+              type={verContrasena ? 'text' : 'password'}
               name="contraseña"
               className="form-control"
               placeholder="Contraseña"
@@ -128,10 +120,16 @@ function Login() {
               value={contraseña}
               onChange={(event) => { setContraseña(event.target.value); setError('') }}
               disabled={cargando}
+              style={{ paddingRight: '48px' }}
             />
+            <button type="button" onClick={() => setVerContrasena(v => !v)} aria-label={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={verContrasena}
+              style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: '44px', border: 'none', background: 'transparent', color: colores.textoSuave, cursor: 'pointer' }}>
+              <i className={`fa-solid ${verContrasena ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
+            </button>
+            </div>
           </div>
 
-          {error && !suspendido && (
+          {error && (
             <div role="alert" className="alert alert-danger small mb-3">
               <i className="fa-solid fa-circle-exclamation me-1"></i>
               <span>{error}</span>
@@ -150,6 +148,13 @@ function Login() {
                 <strong>Cuenta suspendida</strong><br />
                 Tu cuenta ha sido desactivada. Contacta al administrador.
               </div>
+            </div>
+          )}
+
+          {arranqueLento && (
+            <div role="status" className="small mb-3" style={{ color: colores.textoSuave }}>
+              <i className="fa-solid fa-circle-notch fa-spin me-1" aria-hidden="true"></i>
+              El servidor estaba en reposo y está arrancando. Puede tardar hasta un minuto; no cierres esta ventana.
             </div>
           )}
 
@@ -181,7 +186,7 @@ function Login() {
           </small>
         </div>
 
-        <small style={{ display: 'block', color: colores.textoSuave, fontSize: '11.5px', marginTop: '10px', textAlign: 'center' }}>
+        <small style={{ display: 'block', color: colores.textoSuave, fontSize: '12px', marginTop: '10px', textAlign: 'center' }}>
           El acceso usa el nombre de usuario registrado en el restaurante.
         </small>
       </div>

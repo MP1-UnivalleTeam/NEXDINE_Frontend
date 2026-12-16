@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  FiX, FiPlus, FiMinus, FiTrash2, FiAlertTriangle, FiCheckCircle, FiUser, FiPhone, FiClipboard
+  FiX, FiPlus, FiMinus, FiTrash2, FiAlertTriangle, FiCheckCircle, FiUser, FiPhone, FiClipboard, FiSearch
 } from 'react-icons/fi'
+import { confirmar } from './DialogoGlobal.jsx'
 import { obtenerMenuPorMesa, registrarPedidoManual } from '../services/pedidos.js'
 import { formatearDinero } from '../utils/dinero.js'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, input, cifrasTabulares } from '../styles/tokens.js'
 
-function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
+function ModalPedidoManual({ mesa, onCerrar: cerrarModal, onCreado }) {
   const [categorias, setCategorias] = useState([])
   const [cargandoMenu, setCargandoMenu] = useState(true)
   const [errorMenu, setErrorMenu] = useState('')
@@ -16,6 +17,7 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
   const [observaciones, setObservaciones] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [busqueda, setBusqueda] = useState('')
 
   useEffect(() => {
     let cancelado = false
@@ -37,15 +39,11 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
     return () => { cancelado = true }
   }, [mesa.codigo])
 
-  useEffect(() => {
-    const manejarEscape = (evento) => {
-      if (evento.key !== 'Escape' || enviando) return
-      evento.preventDefault()
-      onCerrar()
-    }
-    window.addEventListener('keydown', manejarEscape)
-    return () => window.removeEventListener('keydown', manejarEscape)
-  }, [enviando, onCerrar])
+  // Cerrar con líneas ya cargadas pide confirmar: evita perder un pedido a medias por un toque.
+  const onCerrar = async () => {
+    if (lineas.length > 0 && !await confirmar({ titulo: '¿Descartar el pedido?', mensaje: 'Los productos agregados se perderán.', confirmar: 'Descartar', peligro: true })) return
+    cerrarModal()
+  }
 
   const totalEstimado = useMemo(
     () => lineas.reduce((total, linea) => total + Number(linea.precio || 0) * linea.cantidad, 0),
@@ -182,10 +180,10 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
 
                 <div className="row g-2 mb-3">
                   <div className="col-12 col-sm-6">
-                    <label className="form-label small fw-semibold">
+                    <label className="form-label small fw-semibold" htmlFor="campo-17">
                       <FiUser style={{ marginRight: '4px' }} /> Cliente (opcional)
                     </label>
-                    <input
+                    <input id="campo-17"
                       type="text"
                       className="form-control"
                       placeholder="Cliente de mesa"
@@ -196,10 +194,10 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
                     />
                   </div>
                   <div className="col-12 col-sm-6">
-                    <label className="form-label small fw-semibold">
+                    <label className="form-label small fw-semibold" htmlFor="campo-18">
                       <FiPhone style={{ marginRight: '4px' }} /> Teléfono (opcional)
                     </label>
-                    <input
+                    <input id="campo-18"
                       type="tel"
                       className="form-control"
                       placeholder="N/A"
@@ -211,8 +209,8 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
                   </div>
                 </div>
 
-                <label className="form-label small fw-semibold">Observaciones del pedido (opcional)</label>
-                <textarea
+                <label className="form-label small fw-semibold" htmlFor="campo-19">Observaciones del pedido (opcional)</label>
+                <textarea id="campo-19"
                   className="form-control mb-3"
                   rows={2}
                   maxLength={300}
@@ -246,11 +244,16 @@ function ModalPedidoManual({ mesa, onCerrar, onCreado }) {
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    {categorias.map(categoria => (
+                    <div style={{ position: 'relative' }}>
+                      <FiSearch aria-hidden="true" style={{ position: 'absolute', left: '12px', top: '14px', color: colores.textoSuave }} />
+                      <input type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar producto…"
+                        aria-label="Buscar producto" className="form-control" style={{ paddingLeft: '36px', minHeight: '44px' }} />
+                    </div>
+                    {categorias.map(categoria => ({ ...categoria, productos: (categoria.productos || []).filter(p => !busqueda.trim() || p.nombre.toLowerCase().includes(busqueda.trim().toLowerCase())) })).filter(categoria => categoria.productos.length > 0).map(categoria => (
                       <div key={categoria.nombre}>
                         <small style={{
                           display: 'block', fontWeight: 700, color: colores.textoSuave,
-                          textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px',
+                          textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '12px',
                           marginBottom: '6px'
                         }}>
                           {categoria.nombre}

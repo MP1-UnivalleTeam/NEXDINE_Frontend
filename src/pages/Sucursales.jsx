@@ -8,6 +8,8 @@ import { obtenerMensajeError, MENSAJES } from '../services/mensajes.js'
 import { obtenerHorarios } from '../services/horarios.js'
 import ModalHorarios, { BadgeHorario, DIAS } from '../components/ModalHorarios.jsx'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, estiloBadge, input } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
+import { confirmar } from '../components/DialogoGlobal.jsx'
 
 /** Resume el horario de hoy de una sucursal, p. ej. "Hoy 11:00 – 22:00". */
 function textoHorarioHoy(estado) {
@@ -170,6 +172,7 @@ function Sucursales() {
   }
 
   const handleToggleEstado = async (sucursal) => {
+    if (sucursal.activa && !await confirmar({ titulo: `¿Desactivar ${sucursal.nombre}?`, mensaje: 'Sus clientes no podrán hacer pedidos en esta sede hasta que la actives de nuevo.', confirmar: 'Desactivar', peligro: true })) return
     const params = new URLSearchParams()
     params.append('activa', !sucursal.activa)
 
@@ -207,9 +210,7 @@ function Sucursales() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -236,7 +237,7 @@ function Sucursales() {
           </div>
           {esSuperadmin && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-              <button className="btn" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
+              <button type="button" className="btn" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
                 <FiPlus style={{ marginRight: '5px' }} /> Crear Sucursal
               </button>
             </div>
@@ -344,7 +345,7 @@ function Sucursales() {
                     </div>
                   </div>
 
-                  <button
+                  <button type="button"
                     className="btn w-100 mt-3"
                     onClick={() => setSucursalHorario(s)}
                     style={{ ...btnGhost, minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
@@ -354,9 +355,9 @@ function Sucursales() {
 
                   {esSuperadmin && <div className="row g-2 mt-2">
                     <div className="col-4">
-                      <button
+                      <button type="button"
                         className="btn w-100"
-                        title="Editar sucursal"
+                        title="Editar sucursal" aria-label={`Editar ${s.nombre}`}
                         onClick={() => openEditModal(s)}
                         style={{ ...btnGhost, minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       >
@@ -364,9 +365,9 @@ function Sucursales() {
                       </button>
                     </div>
                     <div className="col-4">
-                      <button
+                      <button type="button"
                         className="btn w-100"
-                        title={s.activa ? 'Desactivar' : 'Activar'}
+                        title={s.activa ? 'Desactivar' : 'Activar'} aria-label={`${s.activa ? 'Desactivar' : 'Activar'} ${s.nombre}`}
                         onClick={() => handleToggleEstado(s)}
                         style={{
                           ...btnGhost,
@@ -379,9 +380,9 @@ function Sucursales() {
                       </button>
                     </div>
                     <div className="col-4">
-                      <button
+                      <button type="button"
                         className="btn w-100"
-                        title="Eliminar sucursal"
+                        title="Eliminar sucursal" aria-label={`Eliminar ${s.nombre}`}
                         onClick={() => { setSucursalAEliminar(s); setShowDeleteModal(true) }}
                         style={{
                           ...btnGhost,
@@ -421,7 +422,7 @@ function Sucursales() {
             position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
             backgroundColor: sombras.backdrop, backdropFilter: 'blur(4px)', zIndex: 1040
           }} />
-          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1">
+          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
             <div className="modal-dialog modal-dialog-centered modal-sm" style={{ maxWidth: '440px' }}>
               <div style={{ ...tarjeta, boxShadow: sombras.nivel3, overflow: 'hidden' }}>
                 <div style={{ padding: '20px 24px 0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -513,7 +514,7 @@ function Sucursales() {
             position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
             backgroundColor: sombras.backdrop, backdropFilter: 'blur(4px)', zIndex: 1040
           }} />
-          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1">
+          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
             <div className="modal-dialog modal-dialog-centered modal-sm" style={{ maxWidth: '440px' }}>
               <div style={{ ...tarjeta, boxShadow: sombras.nivel3, overflow: 'hidden' }}>
                 <div style={{ padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '12px' }}>

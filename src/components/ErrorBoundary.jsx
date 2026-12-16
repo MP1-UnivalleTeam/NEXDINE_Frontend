@@ -13,13 +13,18 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div className="container mt-5">
+        <div className="container mt-5" role="alert">
           <div className="alert alert-danger">
             <h5 className="alert-heading">No se pudo mostrar esta pantalla</h5>
-            <p className="mb-2">Ocurrió un error inesperado. Puede recargar la página para continuar.</p>
-            <button className="btn btn-sm btn-dark" onClick={() => window.location.reload()}>
-              Recargar
-            </button>
+            <p className="mb-3">Ocurrió un error inesperado. Tu información guardada no se perdió; puedes reintentar o volver al inicio.</p>
+            <div className="d-flex flex-wrap gap-2">
+              <button type="button" className="btn btn-sm btn-dark" style={{ minHeight: '44px' }} onClick={() => window.location.reload()}>
+                Recargar
+              </button>
+              <a className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" style={{ minHeight: '44px' }} href="/">
+                Ir al inicio
+              </a>
+            </div>
           </div>
         </div>
       )

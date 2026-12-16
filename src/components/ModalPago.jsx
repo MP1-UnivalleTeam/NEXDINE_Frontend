@@ -6,16 +6,16 @@ import { colores, sombras, radios, tarjeta, btnGhost } from '../styles/tokens.js
  * Modal de pago para el panel operativo. Reutiliza PagoPedido, que consulta
  * y modifica el pago real.
  */
-function ModalPago({ pedido, rol, onCerrar, onPagado, onPagoActualizado }) {
+function ModalPago({ pedido, rol, onCerrar, onPagado, onPagoActualizado, capa = 0 }) {
   if (!pedido) return null
 
   return (
     <>
       <div onClick={onCerrar} style={{
         position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-        backgroundColor: sombras.backdrop, backdropFilter: 'blur(4px)', zIndex: 1040
+        backgroundColor: sombras.backdrop, backdropFilter: 'blur(4px)', zIndex: 1040 + capa
       }} />
-      <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
+      <div className="modal show" style={{ display: 'block', zIndex: 1050 + capa }} tabIndex="-1" role="dialog" aria-modal="true">
         <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '560px' }}>
           <div style={{ ...tarjeta, boxShadow: sombras.nivel3, overflow: 'hidden' }}>
             <div style={{

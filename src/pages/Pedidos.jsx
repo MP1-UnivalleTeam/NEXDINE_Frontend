@@ -17,6 +17,7 @@ import {
 } from '../utils/pedidos.js'
 import { normalizarEstadoPago } from '../utils/pagos.js'
 import { colores, tarjeta, radios, btnGhost, estiloBadge, input } from '../styles/tokens.js'
+import { PantallaCarga, EsqueletoLista } from '../components/Esqueletos.jsx'
 
 const ROLES_PERSONAL = ['MESERO', 'COCINERO', 'ADMINISTRADOR', 'SUPERADMIN']
 const ROLES_COCINA = ['COCINERO', 'ADMINISTRADOR', 'SUPERADMIN']
@@ -212,9 +213,7 @@ function Pedidos() {
 
   if (authLoading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -242,7 +241,7 @@ function Pedidos() {
                 <span style={{
                   marginLeft: '7px', minWidth: '20px', height: '20px', padding: '0 6px',
                   borderRadius: radios.full, backgroundColor: colores.primario, color: 'white',
-                  fontSize: '11px', fontWeight: 700, display: 'inline-flex',
+                  fontSize: '12px', fontWeight: 700, display: 'inline-flex',
                   alignItems: 'center', justifyContent: 'center'
                 }}>
                   {notificaciones.length}
@@ -434,10 +433,7 @@ function Pedidos() {
         </div>
 
         {cargando && pedidosBase.length === 0 ? (
-          <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
-            <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-            <div style={{ marginTop: '10px', fontSize: '13px' }}>Cargando pedidos…</div>
-          </div>
+          <EsqueletoLista etiqueta="Cargando pedidos…" />
         ) : pedidosBase.length === 0 ? (
           <div style={{ ...tarjeta, padding: '56px 24px', textAlign: 'center', color: colores.textoSuave }}>
             <FiInbox style={{ fontSize: '2rem', color: colores.textoSuaveClaro }} />

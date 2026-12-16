@@ -320,7 +320,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
           borderRadius: radios.full,
           backgroundColor: colores.mint,
           color: colores.primarioTexto,
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 600
         }}>
           Método: {etiquetaMetodoPago(pagoActual.pagoMetodo)}
@@ -334,7 +334,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
             borderRadius: radios.full,
             backgroundColor: colores.superficie,
             color: colores.textoSuave,
-            fontSize: '11px',
+            fontSize: '12px',
             fontWeight: 600
           }}>
             {pagoActual.pagoAnticipo ? 'Abono' : 'Recibido'}: {formatearDinero(pagoActual.pagoImporteRecibido)}
@@ -349,7 +349,7 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
             borderRadius: radios.full,
             backgroundColor: colores.advertenciaFondo,
             color: colores.advertenciaTexto,
-            fontSize: '11px',
+            fontSize: '12px',
             fontWeight: 600
           }}>
             Cambio: {formatearDinero(pagoActual.pagoCambio)}
@@ -600,8 +600,8 @@ function PagoPedido({ pedido, rol = null, onPagado, onPagoActualizado, compacto 
                   <button
                     type="button"
                     className="btn w-100"
-                    disabled={Boolean(procesando) || !metodoActual}
-                    title={!metodoActual ? 'Selecciona un método de pago antes de confirmar.' : 'Confirmar pago'}
+                    disabled={Boolean(procesando) || !metodoActual || (admiteEfectivo && !(pagoActual?.pagoImporteRecibido > 0))}
+                    title={!metodoActual ? 'Selecciona un método de pago antes de confirmar.' : admiteEfectivo && !(pagoActual?.pagoImporteRecibido > 0) ? 'Registra primero el monto recibido.' : 'Confirmar pago'}
                     onClick={confirmar}
                     style={{ ...btnPrimario, minHeight: '44px', marginTop: '12px' }}
                   >

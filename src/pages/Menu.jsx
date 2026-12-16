@@ -18,6 +18,7 @@ import {
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { formatearDinero } from '../utils/dinero.js'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, estiloBadge, cifrasTabulares } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 const CLAVE_TOKEN = 'sessionToken'
 const CLAVE_MESA = 'mesaCodigo'
@@ -536,12 +537,7 @@ function Menu() {
 
   if (loading) {
     return (
-      <div style={{
-        minHeight: '100vh', backgroundColor: colores.fondo,
-        display: 'flex', justifyContent: 'center', alignItems: 'center'
-      }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga conMenu={false} />
     )
   }
 
@@ -668,7 +664,7 @@ function Menu() {
                 </span>
               )}
               {totalItems > 0 && (
-                <button
+                <button type="button"
                   className="btn d-none d-md-flex"
                   style={{ ...btnPrimario, minHeight: '44px', alignItems: 'center' }}
                   onClick={() => navigate('/carrito')}
@@ -823,20 +819,14 @@ function Menu() {
                           cursor: item.disponible ? 'pointer' : 'default',
                           opacity: item.disponible ? 1 : 0.85
                         }}
-                        role={item.disponible ? 'button' : undefined}
-                        tabIndex={item.disponible ? 0 : -1}
+                        // Con ratón toda la tarjeta es clicable; con teclado y lector se usa el botón "Agregar" (sin botones anidados).
                         onClick={() => manejarClickProducto(item)}
-                        onKeyDown={(e) => {
-                          if (item.disponible && (e.key === 'Enter' || e.key === ' ')) {
-                            e.preventDefault()
-                            manejarClickProducto(item)
-                          }
-                        }}
                       >
                         {/* Imagen 16:10 */}
                         <div style={{ position: 'relative', aspectRatio: item.imagen ? '16 / 10' : '16 / 6', overflow: 'hidden', backgroundColor: colores.superficie }}>
                           {item.imagen ? (
                             <img
+                              loading="lazy" decoding="async"
                               src={item.imagen}
                               alt={item.nombre}
                               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -1008,14 +998,14 @@ function Menu() {
               <small style={{ color: colores.textoSuave, fontWeight: 500 }}> subtotal</small>
             </div>
           </div>
-          <button
+          <button type="button"
             className="btn d-md-none"
             style={{ ...btnPrimario, minHeight: '48px', padding: '0 20px', display: 'flex', alignItems: 'center', gap: '6px' }}
             onClick={() => navigate('/carrito')}
           >
             Ver pedido <FiArrowRight />
           </button>
-          <button
+          <button type="button"
             className="btn d-none d-md-flex"
             style={{ ...btnPrimario, minHeight: '48px', padding: '0 20px', display: 'flex', alignItems: 'center', gap: '6px' }}
             onClick={() => navigate('/carrito')}

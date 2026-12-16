@@ -6,6 +6,8 @@ import Sidebar from '../components/Sidebar.jsx'
 import EncabezadoPagina from '../components/EncabezadoPagina.jsx'
 import { obtenerMensajeError, MENSAJES } from '../services/mensajes.js'
 import { colores, tarjeta, btnPrimario } from '../styles/tokens.js'
+import { confirmar } from '../components/DialogoGlobal.jsx'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 function Dashboard() {
   const [currentUser, setCurrentUser] = useState(null)
@@ -308,7 +310,7 @@ function Dashboard() {
   }
 
   const handleDelete = async (user) => {
-    if (procesandoAccion || !window.confirm(`¿Eliminar a ${user.nombre}?`)) return
+    if (procesandoAccion || !await confirmar({ titulo: `¿Eliminar a ${user.nombre}?`, mensaje: 'Esta acción no se puede deshacer.', confirmar: 'Eliminar', peligro: true })) return
     const params = new URLSearchParams()
     params.append('id', user.id)
     setProcesandoAccion(`delete:${user.id}`)
@@ -327,6 +329,7 @@ function Dashboard() {
 
   const handleToggle = async (user) => {
     if (procesandoAccion) return
+    if (user.estado && !await confirmar({ titulo: `¿Suspender a ${user.nombre}?`, mensaje: 'No podrá iniciar sesión hasta que lo actives de nuevo.', confirmar: 'Suspender', peligro: true })) return
     setFormError('')
     const params = new URLSearchParams()
     params.append('id', user.id)
@@ -345,7 +348,7 @@ function Dashboard() {
   }
 
   if (loading) {
-    return <div className="text-center mt-5"><div className="spinner-border"></div></div>
+    return <PantallaCarga />
   }
 
   if (!currentUser) return null
@@ -489,26 +492,26 @@ function Dashboard() {
                       </td>
                       {isAdmin() && (
                         <td>
-                          <button
+                          <button type="button"
                             className={`btn btn-sm ${user.estado ? 'btn-outline-warning' : 'btn-outline-success'}`}
-                            title={user.estado ? 'Suspender usuario' : 'Activar usuario'}
+                            title={user.estado ? 'Suspender usuario' : 'Activar usuario'} aria-label={`${user.estado ? 'Suspender' : 'Activar'} ${user.nombre}`}
                             disabled={Boolean(procesandoAccion)}
                             onClick={() => handleToggle(user)}
                           >
                             <i className={`fa-solid ${user.estado ? 'fa-ban' : 'fa-circle-check'}`}></i>
                           </button>
-                          <button
+                          <button type="button"
                             className="btn btn-sm btn-outline-primary ms-1"
-                            title="Editar usuario"
+                            title="Editar usuario" aria-label={`Editar ${user.nombre}`}
                             disabled={Boolean(procesandoAccion)}
                             onClick={() => handleEdit(user)}
                           >
                             <i className="fa-solid fa-pen"></i>
                           </button>
                           {esSuperadmin() && (
-                            <button
+                            <button type="button"
                               className="btn btn-sm btn-outline-danger ms-1"
-                              title="Eliminar usuario"
+                              title="Eliminar usuario" aria-label={`Eliminar ${user.nombre}`}
                               disabled={Boolean(procesandoAccion)}
                               onClick={() => handleDelete(user)}
                             >
@@ -533,7 +536,7 @@ function Dashboard() {
             position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
             backgroundColor: 'rgba(17, 54, 46, 0.35)', zIndex: 1040
           }} />
-          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1">
+          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
             <div className="modal-dialog modal-sm">
               <div className="modal-content">
                 <div className="modal-header" style={{ backgroundColor: colores.primario, color: 'white' }}>
@@ -561,8 +564,8 @@ function Dashboard() {
                     )}
                     <input type="hidden" name="id" value={editUser.id} />
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Nuevo nombre de usuario</label>
-                      <input
+                      <label className="form-label fw-semibold" htmlFor="campo-1">Nuevo nombre de usuario</label>
+                      <input id="campo-1"
                         type="text"
                         name="nombre"
                         className="form-control"
@@ -573,8 +576,8 @@ function Dashboard() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Rol</label>
-                      <select
+                      <label className="form-label fw-semibold" htmlFor="campo-2">Rol</label>
+                      <select id="campo-2"
                         name="rol"
                         className="form-select"
                         value={editUser.rol}
@@ -589,8 +592,8 @@ function Dashboard() {
                     {/* Asignar / reasignar / quitar sucursal: solo SUPERADMIN */}
                     {esSuperadmin() && (
                       <div className="mb-3">
-                        <label className="form-label fw-semibold">Sucursal</label>
-                        <select
+                        <label className="form-label fw-semibold" htmlFor="campo-3">Sucursal</label>
+                        <select id="campo-3"
                           name="sucursalId"
                           className="form-select"
                           value={editUser.sucursalId || ''}
@@ -612,8 +615,8 @@ function Dashboard() {
                     )}
 
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Teléfono</label>
-                      <input
+                      <label className="form-label fw-semibold" htmlFor="campo-4">Teléfono</label>
+                      <input id="campo-4"
                         type="number"
                         name="celular"
                         className="form-control"
@@ -623,8 +626,8 @@ function Dashboard() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Dirección</label>
-                      <input
+                      <label className="form-label fw-semibold" htmlFor="campo-5">Dirección</label>
+                      <input id="campo-5"
                         type="text"
                         name="direccion"
                         className="form-control"
@@ -663,7 +666,7 @@ function Dashboard() {
             }}
           />
           {/* Modal */}
-          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1">
+          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
             <div className="modal-dialog modal-md">
               <div className="modal-content">
                 <div className="modal-header" style={{ backgroundColor: colores.primario, color: 'white' }}>
@@ -682,8 +685,8 @@ function Dashboard() {
                     )}
 
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Nombre de usuario</label>
-                      <input
+                      <label className="form-label small fw-semibold" htmlFor="campo-6">Nombre de usuario</label>
+                      <input id="campo-6"
                         type="text"
                         className="form-control"
                         placeholder="Ej: maria123"
@@ -694,8 +697,8 @@ function Dashboard() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Celular</label>
-                      <input
+                      <label className="form-label small fw-semibold" htmlFor="campo-7">Celular</label>
+                      <input id="campo-7"
                         type="number"
                         className="form-control"
                         placeholder="3001234567"
@@ -706,8 +709,8 @@ function Dashboard() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Contraseña</label>
-                      <input
+                      <label className="form-label small fw-semibold" htmlFor="campo-8">Contraseña</label>
+                      <input id="campo-8"
                         type="password"
                         className="form-control"
                         placeholder="Contraseña"
@@ -718,8 +721,8 @@ function Dashboard() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Rol</label>
-                      <select
+                      <label className="form-label small fw-semibold" htmlFor="campo-9">Rol</label>
+                      <select id="campo-9"
                         className="form-select"
                         value={newUser.rol}
                         onChange={(e) => setNewUser({ ...newUser, rol: e.target.value, sucursalId: '' })}
@@ -762,8 +765,8 @@ function Dashboard() {
                     )}
 
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Dirección</label>
-                      <input
+                      <label className="form-label small fw-semibold" htmlFor="campo-10">Dirección</label>
+                      <input id="campo-10"
                         type="text"
                         className="form-control"
                         placeholder="Calle 123 #45-67"

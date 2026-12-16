@@ -21,8 +21,8 @@
   --nx-tarjeta: #FFFFFF;
   --nx-borde: #E2E8F0;
   --nx-texto: #1E293B;
-  --nx-texto-suave: #64748B;
-  --nx-texto-suave-claro: #94A3B8;
+  --nx-texto-suave: #4F5D70;
+  --nx-texto-suave-claro: #64748B;
   --nx-exito-fondo: #DCFCE7;
   --nx-exito-texto: #166534;
   --nx-advertencia-fondo: #FEF3C7;
@@ -36,6 +36,10 @@
   --nx-info-borde: #BFDBFE;
   --nx-error: #DC2626;
   --nx-sidebar: var(--nx-primario);
+  /* Curvas de movimiento: salida fuerte para entradas, doble para movimiento en pantalla. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme="dark"] {
@@ -53,7 +57,7 @@
   --nx-borde: #263244;
   --nx-texto: #E2E8F0;
   --nx-texto-suave: #94A3B8;
-  --nx-texto-suave-claro: #64748B;
+  --nx-texto-suave-claro: #7C8CA3;
   --nx-exito-fondo: #0F2F22;
   --nx-exito-texto: #6EE7B7;
   --nx-advertencia-fondo: #3A2A0A;
@@ -75,6 +79,16 @@ body {
   color: var(--nx-texto);
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+  /* Sin retardo de doble toque ni destello gris al tocar en tablet y móvil */
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, [role="button"], input, select, textarea, label {
+  touch-action: manipulation;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
 }
 
 /* Bootstrap usa sus propios fondos: en modo oscuro los alineamos con la paleta. */
@@ -166,11 +180,11 @@ body {
 
 .nexdine-seccion-titulo {
   padding: 14px 24px 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .nexdine-enlace {
@@ -181,10 +195,11 @@ body {
   margin: 2px 12px;
   padding: 0 12px;
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
   font-size: 14px;
   border-left: 3px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
 }
 
 .nexdine-enlace i {
@@ -294,11 +309,18 @@ body {
   .nexdine-sidebar {
     width: min(300px, 86vw);
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    transition: transform 280ms var(--ease-drawer);
     z-index: 1045;
   }
 
+  /* Cerrado: fuera del orden de Tab y de los lectores de pantalla (con retardo para no cortar la salida). */
+  .nexdine-sidebar:not(.abierto) {
+    visibility: hidden;
+    transition: transform 280ms var(--ease-drawer), visibility 0s linear 280ms;
+  }
+
   .nexdine-sidebar.abierto {
+    visibility: visible;
     transform: translateX(0);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   }
@@ -309,6 +331,11 @@ body {
     inset: 0;
     background: rgba(17, 54, 46, 0.45);
     z-index: 1040;
+    animation: nx-fade-in 200ms ease-out;
+  }
+
+  .nexdine-shell {
+    min-height: calc(100vh - 56px) !important;
   }
 
   .nexdine-shell .nexdine-main {
@@ -320,6 +347,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .nexdine-sidebar {
     transition: none;
+  }
+  /* Menos movimiento, no cero: se conservan los fundidos, se quita el desplazamiento y la escala. */
+  .modal.show .modal-dialog > * {
+    animation-name: nx-fade-in;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+  .btn:active,
+  .mesa-cuadro:active,
+  .nexdine-enlace:active {
+    transform: none !important;
   }
 }
 
@@ -338,12 +377,19 @@ body {
 }
 
 .mesa-cuadro {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 160ms var(--ease-out);
 }
 
-.mesa-cuadro:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(17, 54, 46, 0.14);
+/* El levantado solo con puntero fino: en táctil el hover se queda "pegado" tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .mesa-cuadro:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(17, 54, 46, 0.14);
+  }
+}
+
+.mesa-cuadro:active {
+  transform: scale(0.98);
 }
 
 .mesa-cuadro:focus-visible {
@@ -372,7 +418,10 @@ body {
   padding: 14px;
   background-color: var(--nx-tarjeta);
   min-height: 72px;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.registro-opcion:active {
+  transform: scale(0.98);
 }
 .registro-opcion:hover,
 .registro-opcion:focus-visible {
@@ -413,3 +462,114 @@ body {
 :root[data-theme="dark"] .bg-danger-subtle { background-color: var(--nx-error-fondo) !important; }
 :root[data-theme="dark"] .border-danger-subtle { border-color: var(--nx-error-borde) !important; }
 :root[data-theme="dark"] .bg-warning-subtle { background-color: var(--nx-advertencia-fondo) !important; }
+
+
+/* ------------------------------------------------------------------ Interacción y movimiento global */
+
+/* Feedback de pulsación: el botón "escucha" al usuario. */
+.btn {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out);
+}
+.btn:not(:disabled):not(.disabled):active {
+  transform: scale(0.97);
+}
+
+/* Anillo de foco visible para teclado en cualquier control (Bootstrap lo quita en algunos). */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--nx-primario-texto);
+  outline-offset: 2px;
+}
+
+/* Modales: entran con fundido + escala suave desde el centro (rápido, ease-out). */
+.modal.show .modal-dialog > * {
+  animation: nx-modal-in 220ms var(--ease-out);
+}
+div:has(+ .modal.show) {
+  animation: nx-fade-in 200ms ease-out;
+}
+
+@keyframes nx-modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes nx-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Avisos y mensajes de estado: aparecen sin saltos bruscos. */
+[role="status"]:not(.spinner-border),
+.alert {
+  animation: nx-fade-in 180ms ease-out;
+}
+
+/* Esqueletos de carga: dan forma al contenido en vez de un spinner a pantalla completa. */
+.nx-skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--nx-superficie) 25%, var(--nx-borde) 37%, var(--nx-superficie) 63%);
+  background-size: 400% 100%;
+  animation: nx-skeleton 1.4s ease infinite;
+}
+@keyframes nx-skeleton {
+  from { background-position: 100% 50%; }
+  to   { background-position: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-skeleton { animation: none; }
+}
+
+/* Tablas: nunca desbordan la pantalla; desplazan dentro de su contenedor. */
+.table-responsive,
+.nx-tabla-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Texto mínimo legible en tablets de sala y cocina. */
+.badge,
+small,
+.small {
+  font-size: max(0.8125rem, 12px);
+}
+
+/* Barra inferior fija del carrito en móvil: total + acción principal al alcance del pulgar. */
+.nx-barra-pedido {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background-color: var(--nx-tarjeta);
+  border-top: 1px solid var(--nx-borde);
+  box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+}
+
+/* ------------------------------------------------------------------ Bootstrap alineado con la paleta
+ * Los modales y alertas que aún usan clases de Bootstrap toman los mismos
+ * tokens que las tarjetas propias (claro y oscuro) en vez de su blanco/rojo fijos. */
+.modal-content {
+  background-color: var(--nx-tarjeta);
+  color: var(--nx-texto);
+  border: 1px solid var(--nx-borde);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.28);
+}
+.modal-header,
+.modal-footer {
+  border-color: var(--nx-borde);
+}
+.modal-footer {
+  background-color: var(--nx-superficie);
+}
+.alert-danger  { background-color: var(--nx-error-fondo);       color: var(--nx-error-texto);       border-color: var(--nx-error-borde); }
+.alert-success { background-color: var(--nx-exito-fondo);       color: var(--nx-exito-texto);       border-color: var(--nx-exito-borde); }
+.alert-warning { background-color: var(--nx-advertencia-fondo); color: var(--nx-advertencia-texto); border-color: var(--nx-advertencia-texto); }
+.alert-info    { background-color: var(--nx-info-fondo);        color: var(--nx-info-texto);        border-color: var(--nx-info-borde); }

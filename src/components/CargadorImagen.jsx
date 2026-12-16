@@ -165,7 +165,7 @@ function CargadorImagen({
                   margin: '14px 0'
                 }}>
                   <div style={{ flex: 1, height: '1px', backgroundColor: colores.borde }} />
-                  <small style={{ color: colores.textoSuaveClaro, fontSize: '11px' }}>O BIEN</small>
+                  <small style={{ color: colores.textoSuaveClaro, fontSize: '12px' }}>O BIEN</small>
                   <div style={{ flex: 1, height: '1px', backgroundColor: colores.borde }} />
                 </div>
                 <button

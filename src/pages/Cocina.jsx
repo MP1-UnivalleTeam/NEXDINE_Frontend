@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiClock, FiPlay, FiCheck, FiRefreshCw, FiAlertCircle } from 'react-icons/fi'
+import { FiClock, FiPlay, FiCheck, FiRefreshCw, FiAlertCircle, FiVolume2, FiVolumeX } from 'react-icons/fi'
 import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
 import EncabezadoPagina from '../components/EncabezadoPagina.jsx'
@@ -8,6 +8,7 @@ import { usePedidosActivos } from '../hooks/usePedidosActivos.js'
 import { actualizarEstadoPedido } from '../services/pedidos.js'
 import { normalizarEstado, etiquetaTipoServicio } from '../utils/pedidos.js'
 import { colores, radios, tarjeta, btnPrimario, btnGhost, estiloBadge } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 /**
  * RF043 / RF035: pantalla de cocina (KDS). Las comandas llegan solas al
@@ -19,6 +20,21 @@ const COLUMNAS = [
   { estado: 'EN_PREPARACION', titulo: 'Preparando', siguiente: 'LISTO', accion: 'Marcar listo', icono: FiCheck, color: '#8B5CF6' },
   { estado: 'LISTO', titulo: 'Listos para entregar', siguiente: null, accion: null, icono: null, color: '#10B981' }
 ]
+
+/** Doble pitido corto. Se crea al activar el sonido (gesto del usuario) para cumplir la política de autoplay. */
+function pitar(contexto) {
+  [0, 0.22].forEach(retardo => {
+    const osc = contexto.createOscillator()
+    const vol = contexto.createGain()
+    osc.frequency.value = 880
+    vol.gain.setValueAtTime(0.18, contexto.currentTime + retardo)
+    vol.gain.exponentialRampToValueAtTime(0.001, contexto.currentTime + retardo + 0.16)
+    osc.connect(vol).connect(contexto.destination)
+    osc.start(contexto.currentTime + retardo)
+    osc.stop(contexto.currentTime + retardo + 0.18)
+  })
+  navigator.vibrate?.(200)
+}
 
 function minutosDesde(fecha, ahora) {
   if (!fecha) return 0
@@ -90,6 +106,9 @@ function Cocina() {
   const [actualizando, setActualizando] = useState(null)
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' })
   const [ahora, setAhora] = useState(Date.now())
+  const [sonido, setSonido] = useState(false) // el navegador exige un toque para permitir audio: se activa en cada sesión
+  const audio = useRef(null)
+  const vistos = useRef(null)
 
   useEffect(() => {
     api.get('/api/auth/me')
@@ -121,6 +140,23 @@ function Cocina() {
     return grupos
   }, [pedidos])
 
+  // Aviso sonoro solo para comandas nuevas (no al cargar la pantalla ni al recargar).
+  useEffect(() => {
+    const ids = new Set(porColumna.CONFIRMADO.map(p => p.id))
+    if (vistos.current && sonido && audio.current && [...ids].some(id => !vistos.current.has(id))) pitar(audio.current)
+    if (!cargando) vistos.current = ids
+  }, [porColumna, sonido, cargando])
+
+  const alternarSonido = () => {
+    const activar = !sonido
+    if (activar) {
+      audio.current = audio.current || new (window.AudioContext || window.webkitAudioContext)()
+      audio.current.resume?.()
+      pitar(audio.current) // prueba: confirma que se oye
+    }
+    setSonido(activar)
+  }
+
   const avanzar = async (pedido, estado) => {
     setActualizando(pedido.id)
     try {
@@ -142,9 +178,7 @@ function Cocina() {
 
   if (!currentUser) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
@@ -160,6 +194,10 @@ function Cocina() {
                 <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: enTiempoReal ? colores.exito : colores.textoSuaveClaro }} />
                 {enTiempoReal ? 'En vivo' : 'Se actualiza cada 15 s'}
               </span>
+              <button type="button" className="btn" onClick={alternarSonido} aria-pressed={sonido} style={{ ...btnGhost, minHeight: '40px' }}>
+                {sonido ? <FiVolume2 style={{ marginRight: '6px' }} aria-hidden="true" /> : <FiVolumeX style={{ marginRight: '6px' }} aria-hidden="true" />}
+                {sonido ? 'Sonido activo' : 'Activar sonido'}
+              </button>
               <button type="button" className="btn" onClick={recargar} disabled={cargando} style={{ ...btnGhost, minHeight: '40px' }}>
                 <FiRefreshCw style={{ marginRight: '6px' }} aria-hidden="true" /> Actualizar
               </button>

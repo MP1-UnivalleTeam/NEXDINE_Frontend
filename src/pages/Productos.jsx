@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FiPlus, FiEdit2, FiX, FiTrash2, FiCamera, FiUploadCloud, FiCheckCircle, FiXCircle, FiAlertTriangle } from 'react-icons/fi'
+import { FiSearch, FiPlus, FiEdit2, FiX, FiTrash2, FiCamera, FiUploadCloud, FiCheckCircle, FiXCircle, FiAlertTriangle } from 'react-icons/fi'
 import api from '../services/api.js'
 import Sidebar from '../components/Sidebar.jsx'
 import { UbicacionActual } from '../components/EncabezadoPagina.jsx'
@@ -10,10 +10,12 @@ import MoneyInput from '../components/MoneyInput.jsx'
 import { formatearDinero } from '../utils/dinero.js'
 import { obtenerMensajeError, MENSAJES, CARGANDO } from '../services/mensajes.js'
 import { colores, sombras, radios, tarjeta, btnPrimario, btnGhost, estiloBadge, input, cifrasTabulares } from '../styles/tokens.js'
+import { PantallaCarga } from '../components/Esqueletos.jsx'
 
 function Productos() {
   const [currentUser, setCurrentUser] = useState(null)
   const [productos, setProductos] = useState([])
+  const [busqueda, setBusqueda] = useState('')
   const [sucursales, setSucursales] = useState([])
   const [categorias, setCategorias] = useState([])
   const [categoriaId, setCategoriaId] = useState('')
@@ -573,15 +575,15 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: colores.fondo }}>
-        <div className="spinner-border" style={{ color: colores.primarioTexto }}></div>
-      </div>
+      <PantallaCarga />
     )
   }
 
   if (!currentUser) return null
 
   const esAdmin = !esSuperadmin()
+  const termino = busqueda.trim().toLowerCase()
+  const productosVisibles = termino ? productos.filter(p => `${p.nombre} ${p.descripcion || ''} ${p.categoria || ''}`.toLowerCase().includes(termino)) : productos
 
   return (
     <div className="nexdine-shell" style={{ display: 'flex', minHeight: '100vh', overflowX: 'hidden', backgroundColor: colores.fondo }}>
@@ -603,7 +605,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
             {/* RF012: solo SUPERADMIN crea productos del catálogo global */}
             {esSuperadmin() && (
-              <button className="btn d-flex align-items-center" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
+              <button type="button" className="btn d-flex align-items-center" style={{ ...btnPrimario, minHeight: '44px' }} onClick={openCreateModal}>
                 <FiPlus style={{ marginRight: '5px' }} /> Agregar Producto
               </button>
             )}
@@ -656,6 +658,12 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
           </div>
         )}
 
+        <div style={{ position: 'relative', maxWidth: '360px', marginBottom: '12px' }}>
+          <FiSearch aria-hidden="true" style={{ position: 'absolute', left: '12px', top: '14px', color: colores.textoSuave }} />
+          <input type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar producto…"
+            aria-label="Buscar producto" className="form-control" style={{ paddingLeft: '36px', minHeight: '44px' }} />
+        </div>
+
         {/* Tabla de Productos */}
         <div style={{ ...tarjeta, padding: '20px', overflowX: 'auto' }}>
           <table className="table table-hover align-middle mb-0" style={{ minWidth: '640px' }}>
@@ -679,11 +687,11 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                   </td>
                 </tr>
               ) : (
-                productos.map(producto => (
+                productosVisibles.map(producto => (
                   <tr key={producto.id}>
                     <td>
                       {producto.imagen ? (
-                        <img src={producto.imagen} alt={producto.nombre} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: radios.sm, border: `1px solid ${colores.borde}` }} />
+                        <img loading="lazy" decoding="async" src={producto.imagen} alt={producto.nombre} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: radios.sm, border: `1px solid ${colores.borde}` }} />
                       ) : (
                         <div style={{ width: '50px', height: '50px', backgroundColor: colores.superficie, borderRadius: radios.sm, border: `1px solid ${colores.borde}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <i className="fa-solid fa-utensils" style={{ color: colores.textoSuaveClaro }}></i>
@@ -738,11 +746,11 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                     {esSuperadmin() && (
                       <td>
                         <div className="d-flex gap-1 flex-wrap">
-                          <button className="btn btn-sm" title="Editar producto" onClick={() => openEditModal(producto)}
+                          <button type="button" className="btn btn-sm" title="Editar producto" aria-label={`Editar ${producto.nombre}`} onClick={() => openEditModal(producto)}
                             style={{ ...btnGhost, minHeight: '36px', padding: '0 10px' }}>
                             <FiEdit2 />
                           </button>
-                          <button className="btn btn-sm" title="Eliminar producto" onClick={() => openDeleteModal(producto)}
+                          <button type="button" className="btn btn-sm" title="Eliminar producto" aria-label={`Eliminar ${producto.nombre}`} onClick={() => openDeleteModal(producto)}
                             style={{ ...btnGhost, minHeight: '36px', padding: '0 10px', color: colores.error }}>
                             <FiTrash2 />
                           </button>
@@ -869,7 +877,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                                 position: 'absolute', bottom: '6px', right: '6px',
                                 backgroundColor: 'rgba(17,54,46,0.85)', color: '#fff',
                                 borderRadius: radios.sm, padding: '4px 8px',
-                                fontSize: '11px', fontWeight: 600,
+                                fontSize: '12px', fontWeight: 600,
                                 display: 'inline-flex', alignItems: 'center', gap: '4px'
                               }}>
                                 <FiUploadCloud size={12} /> Cambiar
@@ -892,8 +900,8 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
 
                       <div className="col-12 col-md-8">
                         <div>
-                          <label className="form-label small fw-semibold">Nombre del producto</label>
-                          <input
+                          <label className="form-label small fw-semibold" htmlFor="campo-13">Nombre del producto</label>
+                          <input id="campo-13"
                             type="text"
                             placeholder="Ej: Hamburguesa Clásica"
                             required
@@ -921,8 +929,8 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
 
                     {/* Descripción */}
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Descripción</label>
-                      <textarea
+                      <label className="form-label small fw-semibold" htmlFor="campo-14">Descripción</label>
+                      <textarea id="campo-14"
                         rows="2"
                         placeholder="Descripción del producto"
                         value={formData.descripcion}
@@ -933,8 +941,8 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
 
                     {/* Categoría */}
                     <div className="mb-3">
-                      <label className="form-label small fw-semibold">Categoría</label>
-                      <select
+                      <label className="form-label small fw-semibold" htmlFor="campo-15">Categoría</label>
+                      <select id="campo-15"
                         value={categoriaId}
                         onChange={(e) => {
                           if (e.target.value === CREAR_CATEGORIA) {
@@ -966,7 +974,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                         <button
                           type="button"
                           className="btn btn-link btn-sm p-0"
-                          style={{ color: colores.secundario, fontSize: '0.78rem', fontWeight: 600 }}
+                          style={{ color: colores.secundario, fontSize: '0.8125rem', fontWeight: 600 }}
                           onClick={toggleTodasSucursales}
                           disabled={loadingSucursalesProducto || Boolean(errorSucursalesProducto)}
                         >
@@ -1112,7 +1120,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
             }}
           />
           {/* Modal */}
-          <div className="modal show" style={{ display: 'block', zIndex: 1070 }} tabIndex="-1">
+          <div className="modal show" style={{ display: 'block', zIndex: 1070 }} tabIndex="-1" role="dialog" aria-modal="true">
             <div className="modal-dialog modal-dialog-centered modal-sm" style={{ maxWidth: '420px' }}>
               <div style={{ ...tarjeta, boxShadow: sombras.nivel3, overflow: 'hidden' }}>
                 <div style={{ padding: '20px 24px 0 24px' }}>
@@ -1128,8 +1136,8 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
                         {categoryError}
                       </div>
                     )}
-                    <label className="form-label small fw-semibold">Nombre</label>
-                    <input
+                    <label className="form-label small fw-semibold" htmlFor="campo-16">Nombre</label>
+                    <input id="campo-16"
                       type="text"
                       placeholder="Ej: Bebidas"
                       required
@@ -1179,7 +1187,7 @@ const CREAR_CATEGORIA = '__nueva_categoria__'
             }}
           />
           {/* Modal */}
-          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1">
+          <div className="modal show" style={{ display: 'block', zIndex: 1050 }} tabIndex="-1" role="dialog" aria-modal="true">
             <div className="modal-dialog modal-dialog-centered modal-sm" style={{ maxWidth: '440px' }}>
               <div style={{ ...tarjeta, boxShadow: sombras.nivel3, overflow: 'hidden' }}>
                 <div style={{ padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
