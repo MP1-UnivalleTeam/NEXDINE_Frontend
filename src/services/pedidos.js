@@ -34,6 +34,8 @@ export async function crearPedidoCompleto(datos) {
     correo: datos.correo || null,
     metodoPago: datos.metodoPago,
     cuentaOrigen: datos.cuentaOrigen || null,
+    banco: datos.banco || null,
+    ultimos4: datos.ultimos4 || null,
     cuponCodigo: datos.cuponCodigo || null,
     items: datos.items.map(item => ({
       productoId: item.producto.id,

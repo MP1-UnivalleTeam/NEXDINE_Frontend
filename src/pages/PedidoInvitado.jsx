@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiArrowLeft, FiUser, FiMapPin, FiPhone, FiCheckCircle, FiClipboard, FiCreditCard, FiDollarSign, FiRepeat, FiLock, FiTruck } from 'react-icons/fi'
-import { crearPedidoInvitado, agregarItemPedido, confirmarPedido, cancelarPedido } from '../services/pedidos.js'
-import { seleccionarMetodoPago, pagarTransferenciaSimulada, pagarTarjetaSimulada } from '../services/pagos.js'
+import { crearPedidoCompleto } from '../services/pedidos.js'
 import { obtenerPerfil } from '../services/perfil.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { obtenerMensajeError } from '../services/mensajes.js'
@@ -149,55 +148,26 @@ function PedidoInvitado() {
     }
 
     setLoading(true)
-    let pedido = null
     try {
-      pedido = await crearPedidoInvitado({
+      // Una sola petición: el backend crea, valida cada producto, confirma y registra el pago
+      // (PSE o tarjeta simulados) en una transacción; si algo falla no queda ningún pedido a medias.
+      const pedidoFinal = await crearPedidoCompleto({
         nombre: formData.nombre.trim(),
         telefono: formData.telefono.trim(),
         tipoServicio: formData.tipoServicio,
         direccion: formData.direccion.trim(),
         referencia: formData.referencia.trim(),
         sucursalId: sucursal.id,
-        correo: formData.correo.trim()
-      })
-
-      try {
-        await seleccionarMetodoPago(pedido.id, metodoPago, metodoPago === 'TRANSFERENCIA' ? cuentaTransferencia.replace(/\s/g, '') : undefined)
-      } catch (err) {
-        throw new Error(obtenerMensajeError(err, 'No fue posible registrar el método de pago.'))
-      }
-
-      // Agregar items al pedido. El backend revalida la disponibilidad
-      // por sucursal en cada item; si uno falla, se aborta con un mensaje
-      // que identifica el producto y el carrito NO se pierde.
-      for (const item of items) {
-        try {
-          await agregarItemPedido(pedido.id, item)
-        } catch (err) {
-          throw new Error(
-            `${item.producto?.nombre || 'Un producto'}: ${
-              obtenerMensajeError(err, 'el producto ya no está disponible para este pedido.')
-            }`
-          )
-        }
-      }
-
-      // Confirmar con propina y cupón
-      const pedidoFinal = await confirmarPedido(pedido.id, {
+        correo: formData.correo.trim(),
+        metodoPago,
+        cuentaOrigen: metodoPago === 'TRANSFERENCIA' ? cuentaTransferencia.replace(/\s/g, '') : undefined,
+        banco: metodoPago === 'TRANSFERENCIA' ? bancoPse : undefined,
+        ultimos4: metodoPago === 'TARJETA' ? datosTarjeta.numero.replace(/\D/g, '').slice(-4) : undefined,
         propina: propina.valor > 0 ? propina : null,
-        cuponCodigo: cupon?.codigo
+        cuponCodigo: cupon?.codigo,
+        items
       })
-
-      // Simulación: la transferencia (PSE) o la tarjeta hechas en la web quedan pagadas al confirmar el pedido.
-      // El reembolso, si lo hay, vuelve a la misma cuenta o a la misma tarjeta.
-      if (metodoPago === 'TRANSFERENCIA') {
-        await pagarTransferenciaSimulada(pedido.id, cuentaTransferencia.replace(/\s/g, ''), bancoPse)
-        setPagadoAhora(true)
-      }
-      if (metodoPago === 'TARJETA') {
-        await pagarTarjetaSimulada(pedido.id, datosTarjeta.numero.replace(/\D/g, '').slice(-4))
-        setPagadoAhora(true)
-      }
+      setPagadoAhora(metodoPago === 'TRANSFERENCIA' || metodoPago === 'TARJETA')
       setDatosTarjeta(TARJETA_VACIA)
       setPedidoConfirmado(pedidoFinal)
       vaciarCarrito()
@@ -206,10 +176,6 @@ function PedidoInvitado() {
         ? err.message
         : obtenerMensajeError(err, 'No fue posible crear el pedido. Intente nuevamente.')
       setError(mensaje)
-      // Si el pedido quedó creado a medias, se anula para que no aparezca vacío en el historial.
-      if (pedido?.id) {
-        cancelarPedido(pedido.id, 'Pedido sin completar en el pago').catch(() => {})
-      }
     } finally {
       setLoading(false)
     }
